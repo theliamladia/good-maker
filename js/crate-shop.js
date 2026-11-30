@@ -5,8 +5,9 @@
   const meOnce = () => (window.__goodMe ||= fetch('/api/me').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null })));
   const $ = (id) => document.getElementById(id);
   const btn = $('open'), wallet = $('wallet'), again = $('again'), wrap = $('dropWrap');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  // The unboxing plays for everyone, like Nº002 and Nº003: Android's "remove animations" setting asks
+  // for reduced motion, and skipping the reel there meant the result just appeared with no roll.
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let me = null, table = [], price = 5, refund = 2, state = 'idle', sureT;
 
   const TIER = { gold: 'GOLD ROLL', ticket: 'SECRET', rare: 'RARE', runway: 'RUNWAY®' };
@@ -126,7 +127,7 @@
     const jitter = (Math.random() - 0.5) * card.offsetWidth * 0.7;
     const x = -(card.offsetLeft + card.offsetWidth / 2 - reel.clientWidth / 2 + jitter);
     const anim = strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${x}px)` }],
-      { duration: reduce ? 1 : 6200, easing: 'cubic-bezier(0.1, 0.55, 0.08, 1)', fill: 'forwards' });
+      { duration: 6200, easing: 'cubic-bezier(0.1, 0.55, 0.08, 1)', fill: 'forwards' });
     // Tick: light up whichever card is under the marker as it passes.
     let lastIdx = -1;
     const tick = () => {
