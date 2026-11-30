@@ -43,30 +43,36 @@
     for (const t of pool) { r -= t.pct; if (r < 0) return t; }
     return pool[pool.length - 1];
   }
+  // cubic-bezier(x1, y1, x2, y2) as a function of progress 0..1 (the case-opening slow-down).
+  function bezier(x1, y1, x2, y2) {
+    const c = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return (p) => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (c(x1, x2, mid) < p) lo = mid; else hi = mid; } return c(y1, y2, (lo + hi) / 2); };
+  }
   async function spin(winnerId) {
     const reel = $('reel'), strip = $('strip');
     reel.hidden = false;
     const N = 60, WIN = 50;
     const cards = Array.from({ length: N }, (_, i) => (i === WIN ? table.find((t) => t.id === winnerId) : weighted(table)));
     strip.replaceChildren(...cards.map(reelCard));
-    strip.getAnimations().forEach((a) => a.cancel());
     strip.style.transform = 'translateX(0)';
     await new Promise(requestAnimationFrame);
     const card = strip.children[WIN], step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
     const jitter = (Math.random() - 0.5) * card.offsetWidth * 0.7;
     const x = -(card.offsetLeft + card.offsetWidth / 2 - reel.clientWidth / 2 + jitter);
-    const anim = strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${x}px)` }],
-      { duration: 6200, easing: 'cubic-bezier(0.1, 0.55, 0.08, 1)', fill: 'forwards' });
+    // Driven frame by frame from the clock (not the browser's animation engine): Android's "Remove
+    // animations" can end CSS/Web Animations instantly, and then the item just popped up with no roll.
+    const ease = bezier(0.1, 0.55, 0.08, 1), DUR = 6200, t0 = performance.now();
     let lastIdx = -1;
-    const tick = () => {
-      if (anim.playState !== 'running') return;
-      const m = new DOMMatrix(getComputedStyle(strip).transform).m41;
-      const idx = Math.round((reel.clientWidth / 2 - m - card.offsetWidth / 2) / step);
-      if (idx !== lastIdx && strip.children[idx]) { strip.children[lastIdx]?.classList.remove('im-under'); strip.children[idx].classList.add('im-under'); lastIdx = idx; }
+    await new Promise((done) => {
+      const tick = (now) => {
+        const p = Math.max(0, Math.min(1, (now - t0) / DUR)), m = x * ease(p);
+        strip.style.transform = `translateX(${m}px)`;
+        const idx = Math.round((reel.clientWidth / 2 - m - card.offsetWidth / 2) / step);
+        if (idx !== lastIdx && strip.children[idx]) { strip.children[lastIdx]?.classList.remove('im-under'); strip.children[idx].classList.add('im-under'); lastIdx = idx; }
+        if (p < 1) requestAnimationFrame(tick); else done();
+      };
       requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    await anim.finished;
+    });
     strip.children[lastIdx]?.classList.remove('im-under');
     card.classList.add('im-won');
     await wait(900);
