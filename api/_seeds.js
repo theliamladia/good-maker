@@ -16,6 +16,8 @@ const SEEDS = [
   // +10 GOOD® COINS from the owner (2026-10-14).
   { id: 'coins-mova-1', profile: ['mova', 'mova_tv'], coins: 10 },
   { id: 'coins-lindseyyhazel-1', profile: ['lindseyyhazel'], coins: 10 },
+  // +100 GOOD® COINS from the owner for MOVA's bug reports (2026-11-30).
+  { id: 'coins-mova-bugs-1', profile: ['mova', 'mova_tv'], coins: 100 },
 ];
 
 async function applySeeds() {

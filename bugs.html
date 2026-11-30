@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>BUGS · GOOD®</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="good.css?v=3">
+  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="account.css?v=7">
+  <link rel="stylesheet" href="white.css?v=2">
+  <style>
+    .bg-main { max-width: 860px; }
+    .bg-form { display: grid; gap: 14px; margin: 28px 0 0; padding: 22px; border: 1px solid var(--line); }
+    .bg-form label { display: grid; gap: 6px; font: 700 0.66rem var(--font-mono); letter-spacing: 0.18em; }
+    .bg-form input, .bg-form select, .bg-form textarea { font: 400 1rem/1.5 var(--font-sans); letter-spacing: 0; padding: 11px 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--fg); border-radius: 0; width: 100%; box-sizing: border-box; }
+    .bg-form textarea { min-height: 140px; resize: vertical; }
+    .bg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bg-files { font: 400 0.9rem var(--font-sans); }
+    .bg-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bg-pick span { font: 400 0.8rem var(--font-sans); letter-spacing: 0; padding: 6px 10px; background: var(--soft); }
+    .bg-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .bg-msg { margin: 0; font: 700 0.66rem var(--font-mono); letter-spacing: 0.16em; color: var(--accent); }
+    .bg-list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 14px; }
+    .bg-t { border: 1px solid var(--line); padding: 18px 20px; }
+    .bg-t h3 { margin: 6px 0 4px; font: 600 1.15rem/1.3 var(--font-sans); letter-spacing: -0.02em; }
+    .bg-meta { margin: 0; font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; color: var(--mute); }
+    .bg-s { display: inline-block; padding: 3px 8px; margin-right: 8px; border: 1px solid currentColor; }
+    .bg-s-SUBMITTED { color: var(--mute); } .bg-s-REVIEWED { color: #b26b00; } .bg-s-IMPLEMENTED { color: #fff; background: var(--accent); border-color: var(--accent); } .bg-s-WONT_FIX { color: var(--mute); text-decoration: line-through; }
+    .bg-body { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.55; }
+    .bg-sol { margin: 14px 0 0; padding: 12px 14px; background: var(--soft); border-left: 3px solid var(--accent); white-space: pre-wrap; line-height: 1.55; }
+    .bg-sol b, .bg-notes b { font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; display: block; margin-bottom: 4px; }
+    .bg-media { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .bg-media img, .bg-media video { max-width: 100%; max-height: 320px; border: 1px solid var(--line); background: var(--soft); }
+    .bg-media button { font: 700 0.62rem var(--font-mono); letter-spacing: 0.14em; padding: 10px 12px; border: 1px solid var(--line-strong); background: #fff; cursor: pointer; }
+    .bg-notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .bg-notes li { padding: 10px 12px; border-left: 2px solid var(--line-strong); white-space: pre-wrap; line-height: 1.5; }
+    .bg-add { display: flex; gap: 8px; margin-top: 12px; }
+    .bg-add input { flex: 1; min-width: 0; font: 400 0.95rem var(--font-sans); padding: 9px 10px; border: 1px solid var(--line-strong); }
+    .bg-add button { font: 700 0.62rem var(--font-mono); letter-spacing: 0.14em; padding: 0 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+    .bg-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; list-style: none; font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; color: var(--mute); }
+    @media (max-width: 600px) { .bg-two { grid-template-columns: 1fr; } .bg-form { padding: 16px; } }
+  </style>
+</head>
+<body class="w-page ac-page">
+
+<header class="site-header">
+  <a class="wordmark" href="./">GOOD®</a>
+  <nav class="site-nav" aria-label="Main">
+    <a class="nav-link mono" href="./">MAKER®</a>
+    <a class="nav-link mono" href="releases">RELEASES®</a>
+    <a class="nav-link mono" href="crates">CRATES®</a>
+    <a class="nav-link mono" href="market">MARKET®</a>
+    <a class="nav-link mono" href="casino">CASINO®</a>
+    <a class="nav-link mono" href="members">MEMBERS®</a>
+    <a class="nav-link nav-sec mono" href="colors">COLORS®</a>
+    <a class="nav-link nav-sec mono" href="study">STUDY®</a>
+    <a class="nav-link nav-sec mono" href="collaborations">COLLABORATIONS®</a>
+    <a class="nav-link nav-acct mono" href="account" data-acct>SIGN IN</a>
+  </nav>
+</header>
+
+<main class="ac-main pv-main bg-main">
+  <!-- Anyone who isn't a tester sees the same page as a missing one. -->
+  <section id="nope" hidden>
+    <p class="ac-tag mono">404 · NOT FOUND</p>
+    <h1 class="ac-title">Nothing GOOD® here.</h1>
+    <p class="ac-lede">This page doesn't exist, or it wandered off.</p>
+  </section>
+
+  <section id="desk" hidden>
+    <p class="ac-tag mono">GOOD® BUGS</p>
+    <h1 class="ac-title">Found something broken?</h1>
+    <p class="ac-lede">Tell us what happened and where. A screenshot or a screen recording helps a lot. Every Friday we go through what's new and you'll see the fix here.</p>
+    <ol class="bg-steps"><li>SUBMITTED</li><li>→ REVIEWED</li><li>→ IMPLEMENTED</li></ol>
+
+    <form class="bg-form" id="form" autocomplete="off">
+      <label>WHAT'S WRONG <input name="title" maxlength="120" required placeholder="e.g. Crate 1 reel doesn't roll"></label>
+      <div class="bg-two">
+        <label>WHERE <input name="page" maxlength="120" list="pages" placeholder="Page or link"></label>
+        <label>ON <select name="device"><option>PHONE</option><option>DESKTOP</option><option>TABLET</option></select></label>
+      </div>
+      <datalist id="pages"><option value="MAKER®"><option value="CRATES®"><option value="GOOD® CRATE Nº001"><option value="Nº002 ART® IN MOTION"><option value="Nº003 DYNAMICS®"><option value="MARKET®"><option value="CASINO®"><option value="MEMBERS®"><option value="RELEASES®"><option value="ACCOUNT"><option value="PROFILE"><option value="STUDY®"></datalist>
+      <label>WHAT HAPPENED <textarea name="body" maxlength="4000" required placeholder="What you did, what you expected, what you saw instead."></textarea></label>
+      <label>SCREENSHOTS OR VIDEO <input class="bg-files" type="file" name="files" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple></label>
+      <div class="bg-pick" id="picked"></div>
+      <div class="bg-foot"><p class="bg-msg" id="msg" aria-live="polite"></p><button class="w-btn" type="submit" id="send">SEND IT</button></div>
+    </form>
+
+    <ol class="bg-list" id="list"></ol>
+  </section>
+</main>
+
+<footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
+<script src="js/bugs.js?v=1"></script>
+<script src="js/nav.js?v=7"></script>
+</body>
+</html>
