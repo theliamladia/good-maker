@@ -32,6 +32,7 @@
   };
   const when = (iso) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).toUpperCase();
   const c = (n) => (n == null ? '—' : `${coin}${n}`);
+  const fmt = (n) => (+n || 0).toLocaleString('en-US');
 
   // Per piece: asks, floor (lowest ask), last sale (the FLOOR/LAST hint when you sell).
   function book() {
@@ -113,14 +114,14 @@
 
   // Someone you traded with: their face and name, linking to their profile (DELETED stays plain).
   const slugify = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '');
-  function person(name, slug) {
+  function person(name, slug, skin) {
     const s = name && name !== 'DELETED' && name !== 'GOOD®' ? slug || slugify(name) : '';
     const el = document.createElement(s ? 'a' : 'span');
     el.className = 'mk-seller mono';
     if (s) el.href = `/profiles/${encodeURIComponent(s)}`;
     const av = document.createElement('canvas'); av.className = 'mk-av'; av.setAttribute('aria-hidden', 'true');
     el.append(av, name || '—');
-    GoodHeads.draw(av, s ? `api/profile?name=${encodeURIComponent(s)}&skin=1` : null);
+    GoodHeads.draw(av, s && skin ? `api/profile?name=${encodeURIComponent(s)}&skin=1` : null);
     return el;
   }
 
@@ -137,7 +138,7 @@
       li.querySelector('.mk-s-when').textContent = when(t.at);
       li.querySelector('.mk-s-piece').textContent = nameOf(t.item);
       li.querySelector('.mk-s-ser').textContent = t.serial;
-      li.querySelector('.mk-s-to').after(person(t.with, t.withSlug));
+      li.querySelector('.mk-s-to').after(person(t.with, t.withSlug, t.withSkin));
       li.querySelector('.mk-s-price').innerHTML = `+${coin}${t.price}`;
       return li;
     }));
@@ -164,7 +165,7 @@
       tr.innerHTML = `<td class="mono"></td><td class="mono"><span class="mk-type">${TYPE[t.type] || ''}</span></td><td></td><td class="mono"></td><td class="mono"></td><td class="num mono">${amt}</td>`;
       const td = tr.children;
       td[0].textContent = when(t.at); td[2].textContent = nameOf(t.item); td[3].textContent = t.serial;
-      if (t.with) td[4].append(person(t.with, t.withSlug)); else td[4].textContent = '—';
+      if (t.with) td[4].append(person(t.with, t.withSlug, t.withSkin)); else td[4].textContent = '—';
       return tr;
     }));
   }
@@ -184,7 +185,7 @@
   }
 
   function drawWallet() {
-    $('wallet').innerHTML = me ? `${me.name} · ${coin}${me.coins} GOOD® COINS` : '<a href="account">SIGN IN</a> TO BUY AND SELL';
+    $('wallet').innerHTML = me ? `${me.name} · ${coin}${fmt(me.coins)} GOOD® COINS` : '<a href="account">SIGN IN</a> TO BUY AND SELL';
     $('tradesBtn').hidden = !me;
     window.GoodNav?.update(me);
   }
@@ -352,12 +353,17 @@
   function drawAll() { drawWallet(); drawStats(); drawListings(); drawDoubles(); drawSales(); drawSold(); drawTrades(); drawHouse(); }
   const take = (m, mk) => { me = m.user; inventory = m.inventory || []; listings = mk.listings || []; sales = mk.sales || []; trades = mk.trades || []; };
 
+  // A failed fetch (offline, a 5xx) isn't "signed out" or "nothing for sale": keep what's on the
+  // page, redraw it (so a BUYING… button comes back) and say so, unless a toast already has.
   async function refresh() {
+    const ok = (r) => { if (!r.ok) throw new Error(r.status); return r.json(); };
     const [m, mk] = await Promise.all([
-      fetch('/api/me', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null })),
-      fetch('api/crate?market=1', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ listings: [], sales: [] })),
+      fetch('/api/me', { cache: 'no-store' }).then(ok).catch(() => null),
+      fetch('api/crate?market=1', { cache: 'no-store' }).then(ok).catch(() => null),
     ]);
-    take(m, mk); drawAll();
+    if (m && mk) take(m, mk);
+    else if ($('toast').hidden) toast('COULDN’T REACH THE MARKET. TRY AGAIN.');
+    drawAll();
   }
 
   $('q').addEventListener('input', drawListings);

@@ -34,4 +34,5 @@ When in doubt: remove something, and add space.
 ## Tools and skills
 
 - Project skills in `.claude/skills/`: good-studio (paint and render pieces), good-sheets (concept/look/press sheets, the drop calendar), good-seal (sealed previews), good-collab-page (collab landing pages), good-dev-check (local site + QA), good-ship (push to main and confirm the Vercel deploy), good-lessons (hard rules from past mistakes: read before saying anything is done), good-bugs (the Friday bug review: testers file on /bugs, tools/bugs.js reads and updates tickets).
+- **Any new piece, colourway or recolour follows `.claude/skills/good-piece/SKILL.md`** (brief → base → recolour/paint → variants → checks → render and look → seal → wire → vault, with the common-mistakes table and pre-ship checklist).
 - `tools/studio/` is the render studio, `tools/dev/` the local site (fake Redis) and page checker. Renders and downloads go in `tools/studio/work/` (gitignored).

@@ -27,10 +27,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <link rel="stylesheet" href="collab.css?v=4">
   <link rel="stylesheet" href="releases.css?v=7">
-  <link rel="stylesheet" href="white.css?v=2">
+  <link rel="stylesheet" href="white.css?v=3">
 </head>
 <body class="w-page co-page rl-page">
 
@@ -53,7 +53,7 @@
 <main class="co-main rl-main">
   <section class="co-hero rl-hero w-ph">
     <div>
-      <p class="co-tag mono">RELEASES® · 7</p>
+      <p class="co-tag mono">RELEASES® · 10</p>
       <h1 class="co-title">RELEASES<span>®</span></h1>
       <p class="co-lede">Every crate and collection from GOOD®, newest first. Each one keeps its page: the story, the pieces, the odds.</p>
     </div>
@@ -65,6 +65,9 @@
     <header class="co-head"><p class="co-tag mono">SOON</p><h2 id="upTitle">UPCOMING</h2></header>
     <ol class="rl-ups" id="upcomingList"></ol>
   </section>
+  <!-- right here, so the strip is drawn before anything below it is laid out (no jump) -->
+  <script src="js/upcoming.js?v=2"></script>
+  <script src="js/releases.js?v=1"></script>
 
   <section class="co-block rl-all" aria-labelledby="allTitle">
     <header class="co-head"><p class="co-tag mono">NEWEST FIRST</p><h2 id="allTitle">EVERY RELEASE</h2></header>
@@ -212,8 +215,6 @@
 </main>
 
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
-<script src="js/upcoming.js?v=2"></script>
-<script src="js/releases.js?v=1"></script>
-<script src="js/nav.js?v=6"></script>
+<script src="js/nav.js?v=8"></script>
 </body>
 </html>

@@ -4,11 +4,11 @@
   // One /api/me per page load, shared by every script that needs it.
   const meOnce = () => (window.__goodMe ||= fetch('/api/me').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null })));
   const $ = (id) => document.getElementById(id);
-  const btn = $('open'), wallet = $('wallet'), again = $('again'), wrap = $('dropWrap');
+  const btn = $('open'), wallet = $('wallet'), again = $('again'), wrap = $('dropWrap'), closeX = $('dropClose');
   // The unboxing plays for everyone, like Nº002 and Nº003: Android's "remove animations" setting asks
   // for reduced motion, and skipping the reel there meant the result just appeared with no roll.
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  let me = null, table = [], price = 5, refund = 2, state = 'idle', sureT;
+  let me = null, table = [], price = 5, refund = 2, state = 'idle', sureT, sureAt = 0;
 
   const TIER = { gold: 'GOLD ROLL', ticket: 'SECRET', rare: 'RARE', runway: 'RUNWAY®' };
   const pct = (p) => `${p < 1 ? p.toFixed(1) : String(p).replace(/\.0$/, '')}%`;
@@ -20,6 +20,8 @@
   function drawButton() {
     clearTimeout(sureT);
     btn.classList.toggle('cr-sure', state === 'sure');
+    // The ✕ does nothing while the reel runs, so it says so.
+    closeX.disabled = state === 'busy'; closeX.setAttribute('aria-disabled', String(state === 'busy'));
     if (!me) { btn.disabled = false; btn.textContent = 'SIGN IN TO OPEN'; wallet.innerHTML = 'SIGN IN WITH YOUR EMAIL TO GET GOOD® COINS.'; return; }
     wallet.innerHTML = `YOU HAVE ${coin}${me.coins} GOOD® COINS`;
     if (state === 'busy') { btn.disabled = true; btn.textContent = 'OPENING…'; return; }
@@ -52,19 +54,21 @@
 
   async function openCrate() {
     state = 'busy'; drawButton(); again.disabled = true;
-    const r = await fetch('api/crate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'open' }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) {
+    // A dropped connection (fetch rejects) gets the same TRY AGAIN as a server error.
+    const r = await fetch('api/crate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'open' }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) {
       state = 'idle'; again.disabled = false;
       if (typeof j.coins === 'number') me.coins = j.coins;
       drawButton();
+      if (!wrap.hidden) again.focus();
       wallet.innerHTML = j.error === 'coins' ? `NOT ENOUGH GOOD® COINS. YOU HAVE ${coin}${me.coins}.` : j.error === 'signed_out' ? 'SIGN IN FIRST.' : 'COULDN’T OPEN IT. TRY AGAIN.';
       return;
     }
     const roll = j.roll, item = table.find((t) => t.id === roll.item) || roll;
     window.GoodCrate && GoodCrate.open();
     await wait(900);
-    const drop = $('drop'); wrap.hidden = false; drop.className = 'cr-drop';
+    const drop = $('drop'); show(); drop.className = 'cr-drop';
     $('got').hidden = true; $('gold').hidden = true;
     $('dropTag').textContent = 'OPENING…';
     // The reel, like a Counter-Strike case: the I'M SOWWY pieces hide behind one ★ GOLD card.
@@ -92,6 +96,7 @@
     $('got').hidden = false;
     me.coins = j.coins; drawNav();
     state = 'idle'; drawButton();
+    closeX.focus();
     again.textContent = me.coins >= price ? `OPEN ANOTHER · ${price} GOOD® COINS` : `NEED ${price} GOOD® COINS`;
     again.disabled = me.coins < price;
     setTimeout(() => window.GoodCrate && GoodCrate.reset(), 2500);
@@ -151,14 +156,29 @@
 
   // The result is a modal (same as Nº002): OPEN ANOTHER inside it skips ARE YOU SURE? (you just did).
   again.onclick = () => { if (state === 'idle') openCrate(); };
-  const close = () => { if (state !== 'busy') { wrap.hidden = true; btn.focus(); } };
-  $('dropClose').onclick = close;
+  // While it's open the page behind doesn't scroll, and focus starts in the dialog and stays there.
+  const show = () => {
+    wrap.hidden = false; document.documentElement.classList.add('cr-lock');
+    if (!wrap.contains(document.activeElement) || document.activeElement.disabled) $('drop').focus();
+  };
+  const close = () => { if (state !== 'busy') { wrap.hidden = true; document.documentElement.classList.remove('cr-lock'); btn.focus(); } };
+  closeX.onclick = close;
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !wrap.hidden) close(); });
+  addEventListener('keydown', (e) => {
+    if (wrap.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key !== 'Tab') return;
+    const f = [...wrap.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent);
+    const first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (!f.length) { e.preventDefault(); $('drop').focus(); }
+    else if (e.shiftKey && (at === first || !wrap.contains(at) || at === $('drop'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !wrap.contains(at))) { e.preventDefault(); first.focus(); }
+  });
   btn.onclick = () => {
     if (!me) { location.href = 'account'; return; }
-    if (state === 'idle') { state = 'sure'; drawButton(); return; }
-    if (state === 'sure') openCrate();
+    if (state === 'idle') { state = 'sure'; sureAt = performance.now(); drawButton(); return; }
+    // A double-click lands its second click here ~100 ms later: that isn't an answer to ARE YOU SURE?.
+    if (state === 'sure' && performance.now() - sureAt > 400) openCrate();
   };
 
   Promise.all([

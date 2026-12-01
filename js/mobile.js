@@ -45,6 +45,7 @@
     body.classList.toggle('m-open', open);
     grow.setAttribute('aria-expanded', String(open));
     grow.setAttribute('aria-label', open ? 'Back to the strip' : 'Show every piece');
+    if (!open) panel.scrollTop = 0;   // back to the strip with the filters and cards in view
   }
   grow.onclick = () => setOpen(!body.classList.contains('m-open'));
   let y0 = null;
@@ -72,10 +73,21 @@
   const done = document.createElement('button');
   done.type = 'button'; done.className = 'm-done mono'; done.textContent = 'DONE';
   left.prepend(done);
-  const you = (open) => { body.classList.toggle('m-you', open); if (open) left.scrollTop = 0; };
+  // While it's open it holds the page (GoodUI.hold: Tab stays in, focus goes back to YOUR SKIN).
+  let release = null;
+  const you = (open) => {
+    body.classList.toggle('m-you', open);
+    if (open) { left.scrollTop = 0; if (!release && window.GoodUI) { release = GoodUI.hold(left); done.focus({ preventScroll: true }); } }
+    else if (release) { release(); release = null; }
+  };
   ctr.querySelector('.m-skin').onclick = () => you(true);
   done.onclick = () => you(false);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('m-you')) you(false); });
+  // Escape closes the top layer only: the wardrobe, help or a dialog opened from the sheet close
+  // themselves and leave the sheet open. (Capture, so this runs before they've closed.)
+  const LAYERS = '.help-modal:not([hidden]), .wd-sheet:not([hidden]), .rw-modal:not([hidden]), .gu-modal';
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && body.classList.contains('m-you') && !document.querySelector(LAYERS)) you(false);
+  }, true);
 
   // ---------- The bar: SAVE TO WARDROBE + SHARE ----------
   const bar = document.createElement('div');
@@ -85,7 +97,8 @@
   share.onclick = async () => {
     const url = location.href;
     try { if (navigator.share) { await navigator.share({ title: 'My fit · MAKER® · GOOD®', url }); return; } } catch { return; }
-    try { await navigator.clipboard.writeText(url); share.textContent = '✓'; setTimeout(() => { share.textContent = '↗'; }, 1400); } catch {}
+    try { await navigator.clipboard.writeText(url); share.textContent = '✓'; setTimeout(() => { share.textContent = '↗'; }, 1400); }
+    catch { if (window.GoodUI) GoodUI.ask({ title: 'SHARE THIS FIT', label: 'COPY THE LINK', value: url, ok: 'DONE', cancel: '', allowEmpty: true }); }   // no share, no clipboard: copy it by hand
   };
   // A locked piece in the look: the note under DOWNLOAD (hidden on phones) comes up over the bar,
   // with its SWAP FOR … button (js/app.js handles [data-swap] wherever it is).
@@ -98,6 +111,14 @@
   };
   new MutationObserver(syncLock).observe($('downloadHint'), { childList: true, subtree: true, characterData: true });
   new MutationObserver(syncLock).observe(body, { attributes: true, attributeFilter: ['class'] });
+  // The account toast (js/account.js) comes up above the bar (and the lock note), not over SAVE TO WARDROBE.
+  const toastEl = $('acctToast');
+  const liftToast = () => {
+    if (!toastEl || toastEl.hidden) return;
+    const top = Math.min(...[bar, lock].filter((el) => el.isConnected && !el.hidden).map((el) => el.getBoundingClientRect().top), innerHeight);
+    toastEl.style.bottom = mq.matches && bar.isConnected ? `${Math.round(innerHeight - top + 12)}px` : '';
+  };
+  if (toastEl) new MutationObserver(liftToast).observe(toastEl, { attributes: true, attributeFilter: ['hidden'] });
   const save = $('saveLook');
   // Desktop: the actions (DOWNLOAD SKIN, SAVE TO WARDROBE, MINECRAFT STAND) sit together under the model.
   const acts = document.createElement('div');

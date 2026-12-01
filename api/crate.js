@@ -215,6 +215,13 @@ module.exports = async function handler(req, res) {
       // The last 100 sales feed the tape, the floor/last/change columns and 24H volume.
       const sales = ((await redis('LRANGE', 'market:sales', 0, 99)) || []).map((r) => JSON.parse(r));
       const trades = me ? ((await redis('LRANGE', `user:${me.uid}:trades`, 0, 199)) || []).map((r) => JSON.parse(r)) : [];
+      // Whether each person you traded with has a home skin (for the avatar).
+      const skins = {};
+      for (const s of new Set(trades.map((t) => t.withSlug).filter(Boolean))) {
+        const uid = await redis('GET', `profile:${s}`);
+        skins[s] = !!uid && !!(await redis('EXISTS', `user:${uid}:skin`));
+      }
+      for (const t of trades) t.withSkin = !!skins[t.withSlug];
       res.status(200).json({ listings, sales, trades }); return;
     } catch { res.status(502).json({ error: 'storage' }); return; }
   }

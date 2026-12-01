@@ -10,6 +10,8 @@ the skinview3d bundle and members' skins from their profiles into `models/`).
 Work files go in `tools/studio/work/` (gitignored). Unreleased renders never get committed —
 see **good-seal**.
 
+**The full workflow for one item (new piece, colourway or recolour), with QC and the pre-ship checklist, is in good-piece (`.claude/skills/good-piece/SKILL.md`): follow it end to end.**
+
 ## 0. How we design a piece (the owner signed off on this approach: keep it)
 The UBIQUITY® HOODIE® and THE SHIRT® are the reference. Work this way every time:
 1. **Start from the line, not the piece.** Pull the line's colour story (names + hexes), its marks

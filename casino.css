@@ -127,3 +127,12 @@
   .cs-pv-cta .cs-btn { flex: 1 1 100%; justify-content: center; }
   .cs-tabs button { min-height: 44px; }
 }
+/* Taps: chips and the table's buttons at least 44px; phone inputs at 16px so iOS doesn't zoom on focus. */
+.cs-btn { min-height: 44px; }
+/* The wallet box never runs past the gutter: a big balance or a long name wraps inside it on phones. */
+.w-page.cs-page .w-side .cs-wallet { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 700px) {
+  .w-page.cs-page .w-side .cs-wallet { white-space: normal; overflow-wrap: anywhere; }
+  .cs-chips button { width: 44px; height: 44px; }
+  .cs-bet input, .cs-straight input { font-size: 16px; }
+}

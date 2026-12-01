@@ -48,6 +48,10 @@
         body: JSON.stringify({ post: slug, name: f.name.value, text: f.text.value, website: f.website.value }),
       });
       if (r.status === 429) { msg.textContent = 'Slow down. Try again in a minute.'; return; }
+      if (r.status === 400) {
+        const j = await r.json().catch(() => ({}));
+        if (j.error === 'empty') { msg.textContent = 'Too short to post. Write at least two characters.'; return; }
+      }
       if (!r.ok) throw new Error();
       const { comment } = await r.json();
       if (comment) draw(comment, true);

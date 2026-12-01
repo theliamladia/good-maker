@@ -45,7 +45,7 @@ function head({ title, description, url, image, imageAlt, type = 'website', extr
 ${extra}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=22">
 </head>`;
 }
 
@@ -125,7 +125,7 @@ ${masthead('<a href="/study">← STUDY®</a>')}
 </main>
 <footer class="st-foot">© 2026 GOOD®. All rights reserved. <a href="/study">More from STUDY®</a> · <a href="/privacy">Privacy</a></footer>
 <script src="/js/study-comments.js"></script>
-<script src="/js/nav.js"></script>
+<script src="/js/nav.js?v=8"></script>
 </body>
 </html>
 `;
@@ -158,7 +158,7 @@ ${masthead('<a href="/">← BACK</a>')}
   ${items}
 </main>
 <footer class="st-foot">© 2026 GOOD®. All rights reserved. <a href="/privacy">Privacy</a></footer>
-<script src="/js/nav.js"></script>
+<script src="/js/nav.js?v=8"></script>
 </body>
 </html>
 `;

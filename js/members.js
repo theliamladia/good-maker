@@ -7,7 +7,7 @@
   const stat = (k, v) => {
     const s = document.createElement('span'); s.className = 'mb-stat';
     s.innerHTML = '<span class="mb-k mono"></span><span class="mb-v"></span>';
-    s.firstChild.textContent = k; s.lastChild.textContent = v;
+    s.firstChild.textContent = k; s.lastChild.textContent = v; s.lastChild.title = v;   // the whole figure, if a phone cuts it short
     return s;
   };
   // Sorting (MOVA's idea): click a column once for high → low, again for low → high, a third
@@ -34,8 +34,10 @@
     if (!sortDir) sortKey = null;
     order();
   };
-  fetch('api/members').then((r) => r.json()).then(({ members = [] }) => {
+  $('mCount').textContent = 'LOADING…';
+  fetch('api/members').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ members = [] }) => {
     $('mCount').textContent = `${members.length} ${members.length === 1 ? 'MEMBER' : 'MEMBERS'}`;
+    $('mEmpty').hidden = members.length > 0;
     rows = members.map((m, i) => ({ m, i, li: (() => {
       const li = document.createElement('li');
       const a = document.createElement('a');
@@ -50,7 +52,7 @@
         who.append(t);
       }
       const stats = document.createElement('span'); stats.className = 'mb-stats';
-      stats.append(stat('GOOD® COINS', m.coins), stat('ACHIEVEMENTS', m.achievements), stat('MEMBER SINCE', since(m.since)));
+      stats.append(stat('GOOD® COINS', (Number(m.coins) || 0).toLocaleString('en-US')), stat('ACHIEVEMENTS', m.achievements), stat('MEMBER SINCE', since(m.since)));
       const go = document.createElement('span'); go.className = 'mb-go mono'; go.setAttribute('aria-hidden', 'true'); go.textContent = '→';
       a.append(stats, go);
       GoodHeads.draw(a.querySelector('canvas'), m.hasSkin ? `api/profile?name=${encodeURIComponent(m.slug)}&skin=1` : null);

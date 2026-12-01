@@ -34,8 +34,11 @@
     a.append(rn);
     a.querySelector('.ac-x').onclick = async (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (!GoodUI.arm(e.currentTarget, 'REMOVE?')) return;
-      await post('api/me', { action: 'remove', id: w.id }).catch(() => {});
+      const x = e.currentTarget;
+      if (!GoodUI.arm(x, 'REMOVE?')) return;
+      x.disabled = true;
+      try { await post('api/me', { action: 'remove', id: w.id }); }
+      catch { x.disabled = false; toast('COULDN’T REMOVE. TRY AGAIN.'); return; }   // the fit is still there: keep the card
       wardrobe = wardrobe.filter((v) => v !== w); a.remove(); count(); syncFits(); toast('REMOVED FROM YOUR WARDROBE.');
     };
     GoodCompose.compose(skin, w.look).then(({ merged, slim, top, bottom }) => {
@@ -93,6 +96,7 @@
   }
 
   async function render() {
+    $('loading').hidden = true;
     $('out').hidden = !!me; $('in').hidden = !me;
     window.GoodNav?.update(me);
     if (!me) return;
@@ -164,12 +168,17 @@
   }
 
   // SUGGESTION BOX: anyone signed in can drop one in; the owner reads them all here.
+  let suggesting = false;   // one at a time: a double tap drops in one suggestion
   $('suggestForm').onsubmit = async (e) => {
     e.preventDefault();
+    if (suggesting) return;
     const text = $('suggestText').value.trim();
     if (text.length < 3) { toast('WRITE A LITTLE MORE FIRST.'); return; }
+    const b = $('suggestForm').querySelector('button[type="submit"]');
+    suggesting = true; b.disabled = true;
     try { await post('api/me', { action: 'suggest', text }); $('suggestText').value = ''; toast('IN THE BOX. THANK YOU!'); drawSuggestions(); }
     catch (err) { toast(err.code === 'slow_down' ? 'THAT’S A LOT OF IDEAS. TRY AGAIN IN AN HOUR.' : 'COULDN’T SEND IT. TRY AGAIN.'); }
+    finally { suggesting = false; b.disabled = false; }
   };
   function drawSuggestions() {
     if (!(me && me.owner)) { $('suggestions').hidden = true; return; }
@@ -205,7 +214,8 @@
   };
   $('delete').onclick = async () => {
     if (!(await GoodUI.confirm({ title: 'DELETE YOUR ACCOUNT?', body: 'Your GOOD® account, home skin, wardrobe and GOOD® COINS go for good. This can’t be undone.', ok: 'DELETE FOREVER', danger: true }))) return;
-    await post('api/me', { action: 'delete' }).catch(() => {});
+    try { await post('api/me', { action: 'delete' }); }
+    catch { toast('COULDN’T DELETE. TRY AGAIN.'); return; }   // still signed in: the account is still there
     me = null; render(); toast('ACCOUNT DELETED.');
   };
 
@@ -214,12 +224,14 @@
   if (signin) history.replaceState(null, '', location.pathname);
   meOnce().then(async (j) => {
     me = j.user; wardrobe = j.wardrobe || []; inventory = j.inventory || []; achievements = j.achievements || [];
-    // The released drops' pieces (GUD™, WANDERING®) from the server, so saved fits with them draw.
-    for (const q of ['gud=1', 'drop=wandering', 'drop=qg', 'drop=friday', 'drop=farther', 'drop=cozy', 'house']) { const cat = await fetch(q === 'house' ? 'api/crate?house=mine' : `api/outfit?${q}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null); if (cat) GoodCompose.addPrivate(cat); }
-    // The private pieces (owner and guests): loaded before the wardrobe draws, so fits with them show.
-    if (me && (me.owner || me.private)) {
-      const cat = await fetch('api/outfit?private=1', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (cat) GoodCompose.addPrivate(cat);
+    // Signed out: the sign-in form now (the drops' pieces are only for drawing a wardrobe).
+    if (me) {
+      // The released drops' pieces (GUD™, WANDERING®) from the server, so saved fits with them draw,
+      // and the private pieces (owner and guests). All at once, added in this order before the wardrobe draws.
+      const cat = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const urls = ['gud=1', 'drop=wandering', 'drop=qg', 'drop=friday', 'drop=farther', 'drop=cozy'].map((q) => `api/outfit?${q}`).concat('api/crate?house=mine');
+      if (me.owner || me.private) urls.push('api/outfit?private=1');
+      for (const c of await Promise.all(urls.map(cat))) if (c) GoodCompose.addPrivate(c);
     }
     render();
     // Both crates' pieces (Nº001 and Nº002), so every pull in MY INVENTORY® has its name.

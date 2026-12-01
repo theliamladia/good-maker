@@ -187,16 +187,19 @@
     modal.querySelector('#helpTitle').textContent = `HOW TO / ${script.title.toUpperCase()}`;
     modal.hidden = false;
     if (window.GoodApp) window.GoodApp.setModalOpen(true);
+    if (!release && window.GoodUI) release = GoodUI.hold(modal);
     lastStep = -1;
     start = performance.now();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
     modal.querySelector('.help-close').focus();
   }
+  let release = null;   // GoodUI.hold: no page scroll, Tab stays in, focus goes back on close
   function close() {
     modal.hidden = true;
     if (window.GoodApp) window.GoodApp.setModalOpen(false);
     cancelAnimationFrame(raf);
+    if (release) { release(); release = null; }
   }
 
   modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });

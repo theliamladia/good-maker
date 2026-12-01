@@ -19,7 +19,8 @@
       <a class="wd-more mono" href="account">RENAME AND MORE ON YOUR ACCOUNT PAGE →</a>
     </aside>`;
   document.body.append(sheet);
-  const close = () => { sheet.hidden = true; document.body.classList.remove('wd-open'); };
+  let release = null;   // GoodUI.hold: no page scroll, Tab stays in, focus goes back on close
+  const close = () => { sheet.hidden = true; document.body.classList.remove('wd-open'); if (release) { release(); release = null; } };
   sheet.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) close(); });
 
@@ -33,6 +34,7 @@
 
   async function open() {
     sheet.hidden = false; document.body.classList.add('wd-open');
+    if (!release) release = GoodUI.hold(sheet.querySelector('.wd-panel'));
     sheet.querySelector('.wd-x').focus();
     const j = await fetch('/api/me', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!j || !j.user) { close(); return; }

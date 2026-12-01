@@ -14,8 +14,11 @@
   btn.setAttribute('aria-label', 'Menu');
   btn.innerHTML = '<span></span><span></span><span></span>';
   header.insertBefore(btn, nav);
+  const phone = matchMedia('(max-width: 700px)');
   const set = (open) => {
     header.classList.toggle('nav-open', open);
+    // the menu scrolls (CSS), the page behind it doesn't
+    document.documentElement.style.overflow = open && phone.matches ? 'hidden' : '';
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
   };
@@ -54,6 +57,14 @@
   btn.onclick = (e) => { e.stopPropagation(); set(!more.classList.contains('open')); };
   document.addEventListener('click', (e) => { if (!more.contains(e.target)) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.classList.contains('open')) { set(false); btn.focus(); } });
+  // Tabbing out of the menu closes it; the arrow keys move through it
+  more.addEventListener('focusout', (e) => { if (!more.contains(e.relatedTarget)) set(false); });
+  more.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [...menu.querySelectorAll('a')], i = items.indexOf(document.activeElement);
+    e.preventDefault(); set(true);
+    items[e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length : i) - 1].focus();
+  });
 })();
 
 // You, in the nav: a pill with your face, name and GOOD® COINS once you're signed in, SIGN IN
@@ -63,9 +74,13 @@
   const links = [...document.querySelectorAll('[data-acct]')];
   if (!links.length) return;
   const BLANK = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="currentColor" opacity="0.18"/><rect x="5" y="3" width="6" height="6" fill="currentColor" opacity="0.55"/><path d="M2 16V14q0-3 3-3h6q3 0 3 3v2" fill="currentColor" opacity="0.55"/></svg>';
-  let face = null, faceFor = null;
+  let face = null, faceFor = null, waiting = true;
+  // Until /api/me answers, the pill keeps its place but shows nothing (no SIGN IN flash for players)
+  links.forEach((a) => { a.style.visibility = 'hidden'; });
+  setTimeout(() => { if (waiting) paint(null); }, 2500);
   const span = (cls, t) => { const e = document.createElement('span'); e.className = cls; e.textContent = t; return e; };
   const paint = (me) => links.forEach((a) => {
+    waiting = false; a.style.visibility = '';
     a.classList.add('nav-acct'); a.classList.toggle('in', !!me);
     a.setAttribute('aria-label', me ? `${me.name}: your account, ${me.coins} GOOD® COINS` : 'Sign in');
     a.removeAttribute('title');
@@ -104,12 +119,14 @@
   const css = document.createElement('style');
   css.textContent = `.casino-chip { position: fixed; left: 22px; bottom: 22px; z-index: 440; width: 52px; height: 52px; display: block; border-radius: 50%;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 60, 0.35)); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .casino-chip:hover, .casino-chip:focus-visible { transform: rotate(45deg) scale(1.06); outline: none; }
+    .casino-chip:hover, .casino-chip:focus-visible { transform: rotate(45deg) scale(1.06); }
+    .casino-chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .casino-chip svg { width: 100%; height: 100%; display: block; }
     @media (max-width: 700px) { .casino-chip { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 44px; height: 44px; transition: transform 0.3s, opacity 0.3s; }
       body > .casino-chip.cc-away { transform: translateY(90px); opacity: 0; pointer-events: none; }
       body:not(.m-maker) { padding-bottom: 68px; }
       .m-stage > .casino-chip { position: absolute; left: 12px; bottom: 30px; width: 50px; height: 50px; } body.m-maker.m-open .m-stage > .casino-chip { width: 40px; height: 40px; bottom: 26px; } }
+    @media (min-width: 701px) and (max-height: 500px) { body.m-maker > .casino-chip { display: none; } }   /* phone landscape: MAKER®'s worn pieces sit there */
     @media print { .casino-chip { display: none; } }`;
   document.head.append(css);
   const a = document.createElement('a');

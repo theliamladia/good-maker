@@ -16,7 +16,9 @@ const C={
  LRANGE:([k,a,b])=>{const l=get(k,[]);b=+b<0?l.length+ +b:+b;return l.slice(+a,b+1);},
  LLEN:([k])=>get(k,[]).length,
  LSET:([k,i,v])=>{get(k,[])[+i]=String(v);return 'OK';},
- SCAN:()=>['0',[...kv.keys()].filter((k)=>/^user:.*:inv$/.test(k))],
+ SCAN:([,...o])=>{const i=o.findIndex((x)=>String(x).toUpperCase()==='MATCH');const pat=i>=0?String(o[i+1]):'*';
+  const re=new RegExp('^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+  return ['0',[...kv.keys()].filter((k)=>re.test(k))];},
  EXPIRE:()=>1, TTL:()=>100,
  EXISTS:(ks)=>ks.filter((k)=>kv.has(k)).length,
  HSET:([k,...fv])=>{const h=get(k,new Map());kv.set(k,h);let n=0;for(let i=0;i<fv.length;i+=2){if(!h.has(String(fv[i])))n++;h.set(String(fv[i]),String(fv[i+1]));}return n;},

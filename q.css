@@ -70,6 +70,7 @@ body.booting { overflow: hidden; }
 .qg-tape { overflow: hidden; white-space: nowrap; background: repeating-linear-gradient(-45deg, var(--acc) 0 22px, #000 22px 44px); border-bottom: 6px solid #fff; padding: 14px 0; }
 .qg-tape span { display: inline-block; padding-right: 0; font: 700 0.9rem var(--mono); letter-spacing: 0.3em; background: #000; padding: 6px 0; animation: qg-tape 26s linear infinite; }
 .qg-foot p { margin: 22px clamp(16px, 5vw, 56px) 0; font-size: 0.66rem; letter-spacing: 0.16em; opacity: 0.8; }
+.qg-foot a { color: inherit; display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 @keyframes qg-tape { to { transform: translateX(-100%); } }
 
 /* ---------- degraded type: almost bitmap ---------- */

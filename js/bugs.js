@@ -79,10 +79,17 @@
   }
 
   async function load() {
-    const r = await fetch('api/bugs', { cache: 'no-store' });
+    let r, tickets;
+    try {
+      r = await fetch('api/bugs', { cache: 'no-store' });
+      if (r.ok) ({ tickets } = await r.json());
+    } catch { r = null; }
+    // Offline or a server error: say so (the desk stays as it was if it's already showing).
+    if (!r || r.status >= 500 || (r.ok && !Array.isArray(tickets))) { $('down').hidden = false; return; }
+    $('down').hidden = true;
     if (!r.ok) { $('nope').hidden = false; $('desk').hidden = true; document.title = 'NOT FOUND · GOOD®'; return; }
-    const { tickets } = await r.json();
     $('desk').hidden = false; $('nope').hidden = true;
+    $('none').hidden = tickets.length > 0;
     $('list').replaceChildren(...tickets.map(ticket));
   }
 

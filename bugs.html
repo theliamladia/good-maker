@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <link rel="stylesheet" href="account.css?v=7">
-  <link rel="stylesheet" href="white.css?v=2">
+  <link rel="stylesheet" href="white.css?v=3">
   <style>
     .bg-main { max-width: 860px; }
     .bg-form { display: grid; gap: 14px; margin: 28px 0 0; padding: 22px; border: 1px solid var(--line); }
@@ -30,24 +30,26 @@
     .bg-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .bg-msg { margin: 0; font: 700 0.66rem var(--font-mono); letter-spacing: 0.16em; color: var(--accent); }
     .bg-list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 14px; }
-    .bg-t { border: 1px solid var(--line); padding: 18px 20px; }
-    .bg-t h3 { margin: 6px 0 4px; font: 600 1.15rem/1.3 var(--font-sans); letter-spacing: -0.02em; }
+    .bg-t { border: 1px solid var(--line); padding: 18px 20px; min-width: 0; }
+    .bg-t h3 { margin: 6px 0 4px; font: 600 1.15rem/1.3 var(--font-sans); letter-spacing: -0.02em; overflow-wrap: anywhere; }
     .bg-meta { margin: 0; font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; color: var(--mute); }
     .bg-s { display: inline-block; padding: 3px 8px; margin-right: 8px; border: 1px solid currentColor; }
     .bg-s-SUBMITTED { color: var(--mute); } .bg-s-REVIEWED { color: #b26b00; } .bg-s-IMPLEMENTED { color: #fff; background: var(--accent); border-color: var(--accent); } .bg-s-WONT_FIX { color: var(--mute); text-decoration: line-through; }
-    .bg-body { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.55; }
-    .bg-sol { margin: 14px 0 0; padding: 12px 14px; background: var(--soft); border-left: 3px solid var(--accent); white-space: pre-wrap; line-height: 1.55; }
+    .bg-body { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
+    .bg-sol { margin: 14px 0 0; padding: 12px 14px; background: var(--soft); border-left: 3px solid var(--accent); white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
     .bg-sol b, .bg-notes b { font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; display: block; margin-bottom: 4px; }
     .bg-media { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .bg-media img, .bg-media video { max-width: 100%; max-height: 320px; border: 1px solid var(--line); background: var(--soft); }
     .bg-media button { font: 700 0.62rem var(--font-mono); letter-spacing: 0.14em; padding: 10px 12px; border: 1px solid var(--line-strong); background: #fff; cursor: pointer; }
     .bg-notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-    .bg-notes li { padding: 10px 12px; border-left: 2px solid var(--line-strong); white-space: pre-wrap; line-height: 1.5; }
+    .bg-notes li { padding: 10px 12px; border-left: 2px solid var(--line-strong); white-space: pre-wrap; line-height: 1.5; overflow-wrap: anywhere; }
+    .bg-meta { overflow-wrap: anywhere; }
+    .bg-none, .bg-down { margin: 40px 0 0; }
     .bg-add { display: flex; gap: 8px; margin-top: 12px; }
     .bg-add input { flex: 1; min-width: 0; font: 400 0.95rem var(--font-sans); padding: 9px 10px; border: 1px solid var(--line-strong); }
     .bg-add button { font: 700 0.62rem var(--font-mono); letter-spacing: 0.14em; padding: 0 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
     .bg-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; list-style: none; font: 700 0.62rem var(--font-mono); letter-spacing: 0.16em; color: var(--mute); }
-    @media (max-width: 600px) { .bg-two { grid-template-columns: 1fr; } .bg-form { padding: 16px; } }
+    @media (max-width: 600px) { .bg-two { grid-template-columns: 1fr; } .bg-form { padding: 16px; } .bg-add input { font-size: 16px; } }
   </style>
 </head>
 <body class="w-page ac-page">
@@ -95,12 +97,14 @@
       <div class="bg-foot"><p class="bg-msg" id="msg" aria-live="polite"></p><button class="w-btn" type="submit" id="send">SEND IT</button></div>
     </form>
 
+    <p class="bg-meta bg-none" id="none" hidden>NOTHING FILED YET. WHAT YOU SEND SHOWS UP HERE.</p>
     <ol class="bg-list" id="list"></ol>
   </section>
+  <p class="bg-msg bg-down" id="down" hidden>COULDN’T LOAD. TRY AGAIN.</p>
 </main>
 
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
-<script src="js/bugs.js?v=1"></script>
-<script src="js/nav.js?v=7"></script>
+<script src="js/bugs.js?v=2"></script>
+<script src="js/nav.js?v=8"></script>
 </body>
 </html>

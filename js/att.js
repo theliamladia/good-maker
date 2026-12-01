@@ -228,9 +228,15 @@
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    const n = reduce ? 0 : innerWidth < 700 ? 16 : 30;
+    const n = innerWidth < 700 ? 16 : 30;
     while (leaves.length < n) leaves.push(newLeaf(true));
     leaves.length = n;
+    if (reduce) still();
+  }
+  // Reduced motion: the leaves hang still, drawn once (and again on resize).
+  function still() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const l of leaves) drawLeaf(l, l.x + Math.sin(l.ph) * l.sway);
   }
   function newLeaf(anywhere) {
     return {

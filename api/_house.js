@@ -134,7 +134,8 @@ function catalogueOf(hids) {
     }
     const list = p.part === 'top' ? cat.tops : cat.pants;
     let k = list.find((x) => x.id === `house-${p.kind}`);
-    if (!k) { k = { id: `house-${p.kind}`, name: p.name, line: p.line, ...(p.flags || {}), colors: [] }; list.push(k); }
+    // base: MAKER® joins the one-of-one to the piece it's a colourway of (one card, not two).
+    if (!k) { k = { id: `house-${p.kind}`, base: p.kind, name: p.name, line: p.line, ...(p.flags || {}), colors: [] }; list.push(k); }
     k.colors.push(c);
   }
   return cat;

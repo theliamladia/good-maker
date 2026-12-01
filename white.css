@@ -14,6 +14,14 @@
   --spot: radial-gradient(closest-side, rgba(11, 21, 38, 0.07), rgba(11, 21, 38, 0.02) 60%, transparent);
 }
 body.w-page { background: var(--bg); color: var(--fg); }
+/* Short pages (404, bugs, account): the footer sits at the bottom of the screen, not mid-way.
+   MAKER® (.m-white) keeps its own layout. */
+body.w-page:not(.m-white) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body.w-page:not(.m-white) > * { flex-shrink: 0; }
+body.w-page:not(.m-white) > main { flex-grow: 1; width: 100%; }
+body.w-page:not(.m-white) > footer { width: 100%; }   /* STUDY®'s footer has auto side margins */
+/* Focus moving up the page (Shift+Tab) stops below the sticky header, not under it */
+html:has(body.w-page:not(.m-white)) { scroll-padding-top: 72px; }
 body.w-page ::selection { background: var(--accent); color: #fff; }
 .w-page a { color: inherit; }
 
@@ -33,7 +41,7 @@ body.w-page ::selection { background: var(--accent); color: #fff; }
 .w-page .site-nav .nav-link[aria-current="page"] { opacity: 1; color: var(--accent); border-bottom-color: var(--accent); }
 .w-page .site-nav .nav-sec, .w-page .site-nav .nav-more-sec { display: none; }
 .w-page .site-nav .nav-acct {
-  margin-left: 6px; padding: 4px 14px; min-height: 36px; border: 1px solid var(--line-strong); border-bottom-width: 1px; border-radius: 999px;
+  white-space: nowrap; min-width: 0; margin-left: 6px; padding: 4px 14px; min-height: 36px; border: 1px solid var(--line-strong); border-bottom-width: 1px; border-radius: 999px;
   opacity: 1; color: var(--fg); font-size: 0.66rem;
 }
 .w-page .site-nav .nav-acct.in { padding-left: 5px; }
@@ -45,7 +53,7 @@ body.w-page ::selection { background: var(--accent); color: #fff; }
 .nav-more { position: relative; display: flex; align-items: center; }
 .nav-more > button {
   border: 0; background: none; cursor: pointer; color: var(--fg); opacity: 0.68; padding: 22px 0 20px; border-bottom: 2px solid transparent;
-  font: 700 0.68rem var(--font-mono); letter-spacing: 0.2em;
+  font: 700 0.68rem var(--font-mono); letter-spacing: 0.2em; white-space: nowrap;
 }
 .nav-more > button:hover, .nav-more.open > button { opacity: 1; }
 .nav-more.here > button { opacity: 1; color: var(--accent); border-bottom-color: var(--accent); }
@@ -57,6 +65,11 @@ body.w-page ::selection { background: var(--accent); color: #fff; }
 .nav-more-menu a { padding: 12px 18px; text-decoration: none; font: 700 0.68rem var(--font-mono); letter-spacing: 0.2em; color: var(--fg); }
 .nav-more-menu a:hover, .nav-more-menu a:focus-visible { background: var(--soft); color: var(--accent); }
 .nav-more-menu a[aria-current="page"] { color: var(--accent); }
+/* A long name doesn't push the header off the screen (style.css cuts it with an ellipsis) */
+@media (max-width: 1024px) { .w-page .site-nav .nav-acct .na-name { max-width: 10ch; } }
+.w-page .site-nav { min-width: 0; }
+/* 701–900px: no room for the balance beside the name (it's on the account page and in the phone menu) */
+@media (min-width: 701px) and (max-width: 900px) { .w-page .site-header { gap: 16px; } .w-page .site-nav { gap: 14px; } .w-page .site-nav .nav-acct .na-coins { display: none; } }
 
 @media (max-width: 700px) {
   .w-page .site-header { height: 56px; padding: 0 16px; }
@@ -64,6 +77,8 @@ body.w-page ::selection { background: var(--accent); color: #fff; }
   .w-page .nav-burger { background: none; box-shadow: none; padding: 0 10px; margin-left: auto; }
   .w-page .nav-burger span { background: var(--fg); }
   .w-page .site-header .site-nav { border-radius: 0; border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(11, 21, 38, 0.12); top: 100%; left: 0; right: 0; }
+  .w-page .site-header .site-nav { max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); }
+  html:has(body.w-page:not(.m-white)) { scroll-padding-top: 64px; }
   .w-page .site-nav .nav-link, .w-page .site-nav .nav-sec, .w-page .site-nav .nav-sec:not([aria-current]) {
     display: block; padding: 16px 14px; font-size: 0.72rem; border-bottom: 0; color: var(--fg); opacity: 1;
   }

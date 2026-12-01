@@ -261,3 +261,11 @@ a.mk-seller:hover .mk-av, a.mk-seller:focus-visible .mk-av { outline-color: var(
 .mk-page .mk-copies .mk-btn { min-height: 44px; padding: 8px 12px; }
 .mk-set { min-height: 44px; box-sizing: border-box; }
 @media (max-width: 520px) { .mk-page .mk-row .mk-btn { padding: 10px 12px; letter-spacing: 0.1em; max-width: 100%; } }
+/* Phones: inputs at 16px so iOS doesn't zoom in on focus (the placeholders keep the small label size). */
+/* The wallet box never runs past the gutter: a big balance or a long name wraps inside it on phones. */
+.w-page.mk-page .w-side .mk-wallet { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) {
+  .w-page.mk-page .w-side .mk-wallet { white-space: normal; overflow-wrap: anywhere; }
+  .mk-q, .mk-sort select, .mk-set input { font-size: 16px; }
+  .mk-q::placeholder { font-size: 0.7rem; }
+}

@@ -236,22 +236,28 @@
         if (cm.admin) who.after(el('span', 'pf-tag mono', 'ADMIN'));
         li.querySelector('.pf-c-at').textContent = day(cm.at) || (cm.at || '').slice(0, 10);
         li.querySelector('.pf-c-text').textContent = cm.text;
-        GoodHeads.draw(li.querySelector('canvas'), `api/profile?name=${encodeURIComponent(cm.slug)}&skin=1`);
+        GoodHeads.draw(li.querySelector('canvas'), cm.hasSkin ? `api/profile?name=${encodeURIComponent(cm.slug)}&skin=1` : null);
         if (w.canDelete) {
           const d = el('button', 'pf-c-del mono', 'DELETE'); d.type = 'button';
-          d.onclick = async () => { if (!(await GoodUI.confirm({ title: 'DELETE THIS COMMENT?', ok: 'DELETE', danger: true }))) return; try { await post('api/wall', { name: slug.toLowerCase(), action: 'delete', id: cm.id }); li.remove(); } catch { toast('COULDN’T DELETE.'); } };
+          d.onclick = async () => { if (!(await GoodUI.confirm({ title: 'DELETE THIS COMMENT?', ok: 'DELETE', danger: true }))) return; try { await post('api/wall', { name: slug.toLowerCase(), action: 'delete', id: cm.id }); li.remove(); $('cCount').textContent = `${$('comments').children.length}`; } catch { toast('COULDN’T DELETE.'); } };
           li.append(d);
         }
         return li;
       }));
     };
     $('cForm').hidden = !viewer; $('cSignin').hidden = !!viewer;
+    // One post at a time: POST is off while it's sending, so a double tap is one comment.
+    let posting = false;
     $('cForm').onsubmit = async (e) => {
       e.preventDefault();
+      if (posting) return;
       const text = $('cText').value.trim();
-      if (text.length < 2) return;
+      if (text.length < 2) { toast('WRITE A LITTLE MORE FIRST.'); $('cText').focus(); return; }
+      const b = $('cForm').querySelector('button[type="submit"], button:not([type])');
+      posting = true; if (b) b.disabled = true;
       try { await post('api/wall', { name: slug.toLowerCase(), text }); $('cText').value = ''; drawWall(); }
       catch (err) { toast(err.code === 'slow_down' ? 'SLOW DOWN. TRY AGAIN IN A MINUTE.' : 'COULDN’T POST. TRY AGAIN.'); }
+      finally { posting = false; if (b) b.disabled = false; }
     };
     drawWall();
   });

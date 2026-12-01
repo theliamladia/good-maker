@@ -1,5 +1,5 @@
 // Vercel serverless function: comments on a GOOD® profile (the profile's wall).
-//   GET  /api/wall?name=<slug>                           -> { comments: [{ id, name, slug, admin, text, at }], canDelete }
+//   GET  /api/wall?name=<slug>                           -> { comments: [{ id, name, slug, admin, hasSkin, text, at }], canDelete }
 //   POST /api/wall { name: <slug>, text }                 (signed in) -> { ok, comment }
 //   POST /api/wall { name: <slug>, action: 'delete', id } (the profile's owner, or ADMIN) -> { ok }
 // Plain text only; the page renders it with textContent. 3 posts a minute per IP.
@@ -24,8 +24,16 @@ module.exports = async function handler(req, res) {
     const canDelete = !!me && (me.uid === owner || isOwner(me));
 
     if (req.method === 'GET') {
-      const comments = ((await redis('LRANGE', key, 0, KEEP - 1)) || []).map((r) => { try { return JSON.parse(r); } catch { return null; } }).filter(Boolean)
-        .map(({ id, name, slug: s, admin, text, at }) => ({ id, name, slug: s, admin, text, at }));
+      const rows = ((await redis('LRANGE', key, 0, KEEP - 1)) || []).map((r) => { try { return JSON.parse(r); } catch { return null; } }).filter(Boolean);
+      // Whether each author has a home skin, so the page only asks for heads that exist.
+      const skin = {};
+      for (const c of rows) {
+        const who = c.uid || c.slug;
+        if (!who || who in skin) continue;
+        const uid = c.uid || (await redis('GET', `profile:${c.slug}`));
+        skin[who] = !!uid && !!(await redis('EXISTS', `user:${uid}:skin`));
+      }
+      const comments = rows.map(({ id, name, slug: s, admin, uid, text, at }) => ({ id, name, slug: s, admin, hasSkin: !!skin[uid || s], text, at }));
       res.status(200).json({ comments, canDelete });
       return;
     }

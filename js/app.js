@@ -7,7 +7,7 @@
   // colour, files and swatch. kind.current = the colour last picked for it.
   function catalogue(kinds) {
     return kinds.map((k) => {
-      const kind = { id: k.id, name: k.name, line: k.line || 'good', season: k.season || 1, drop: k.drop };
+      const kind = { id: k.id, name: k.name, line: k.line || 'good', season: k.season || 1, drop: k.drop, base: k.base };
       kind.colors = (k.colors || [k]).map((c) => ({
         locked: k.locked, baseUnderHoles: k.baseUnderHoles, hat: k.hat, shoes: k.shoes, boxers: k.boxers, boxersExact: k.boxersExact, src: k.src, cropped: k.cropped, noTuck: k.noTuck, ...c, name: k.name, kind,
       }));
@@ -84,6 +84,10 @@
   const az = (a, b) => plain(a).localeCompare(plain(b), 'en', { numeric: true });
   const listed = (list) => { const l = list.filter(inSeason); return state.filter === 'all' ? l : l.sort(az); };
   const lineShirts = () => listed(SHIRTS);
+  // Under a drop's filter (addDrop) a card shows and puts on that drop's colourway of the piece
+  // (FRIDAY PROGRAMME®'s JEAN® is OLIVE™ or KHAKI™, not SPRINGSTEEN™); elsewhere, the colour last picked.
+  const dropIds = () => (FILTERS[state.filter] || {}).ids;
+  const shownOf = (k) => { const ids = dropIds(); return !ids || ids.has(k.current.id) ? k.current : k.colors.find((c) => ids.has(c.id)) || k.current; };
 
   // The look a newcomer lands on is free to download: the house default top (its first colour you
   // don't need to unlock) and its own pants pairing, or else the first free basic pants.
@@ -197,9 +201,23 @@
   const fromHex = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
   // ---------- 3D viewer ----------
+  // skinview3d comes from the CDN without holding up the page (index.html preloads it): the
+  // pieces, tabs and cards come up straight away, LOADING… holds the stage until it arrives,
+  // and the skin on screen goes onto the model then.
   let viewer = null;
   const view = $('view3d');
-  if (window.skinview3d) {
+  const SKINVIEW3D = 'https://cdn.jsdelivr.net/npm/skinview3d@3.1.0/bundles/skinview3d.bundle.js';
+  const viewNote = (text) => { view.innerHTML = `<p class="micro mono center" style="padding-top:40%">${text}</p>`; };
+  if (window.skinview3d) makeViewer();
+  else {
+    viewNote('LOADING…');
+    const sv = document.createElement('script');
+    sv.src = SKINVIEW3D;
+    sv.onload = () => { if (!window.skinview3d) { viewNote('3D PREVIEW UNAVAILABLE'); return; } view.replaceChildren(); makeViewer(); if (waiting) showSkin(waiting.data, waiting.slim); };
+    sv.onerror = () => viewNote('3D PREVIEW UNAVAILABLE');
+    document.head.append(sv);
+  }
+  function makeViewer() {
     viewer = new skinview3d.SkinViewer({
       canvas: document.createElement('canvas'),
       width: view.clientWidth, height: view.clientHeight,
@@ -292,8 +310,7 @@
       viewer.playerObject.rotation.order = 'XYZ';
       showTree(btn.dataset.anim === 'postup');
     };
-  } else {
-    view.innerHTML = '<p class="micro mono center" style="padding-top:40%">3D PREVIEW UNAVAILABLE</p>';
+    if (document.body.classList.contains('modal-open')) viewer.renderPaused = true;
   }
 
   // ---------- Outfits ----------
@@ -427,7 +444,7 @@
   async function drawOutfits() {
     const id = ++drawId;
     // Cover art: a kind's GOOD® BLUE colourway if it has one, else its current colour.
-    const cover = (k) => k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '')) || k.current;
+    const ids = dropIds(), cover = (k) => (ids ? shownOf(k) : k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '')) || k.current);
     const shirts = lineShirts();
     const thumbs = await Promise.all(shirts.map((k) => {
       const o = cover(k);
@@ -436,7 +453,7 @@
       return shirtThumb(setFor(o)[body], body === 'slim');
     }));
     if (id !== drawId) return; // a newer redraw started
-    fillShirts(withHeads(shirts, shirts.map((k, i) => { const o = k.current, c = cover(k); const el = card(
+    fillShirts(withHeads(shirts, shirts.map((k, i) => { const o = shownOf(k), c = cover(k); const el = card(
       !state.noTop && o.kind === state.outfit.kind,
       c.locked
         ? `${k.colors.every(isLocked) ? LOCK_TAG : ''}${LOCKED_THUMB}${nameOnly(c)}`
@@ -517,9 +534,9 @@
     const id = ++pantsDrawId;
     $('pantsSection').hidden = false;
     const pants = listed(PANTS);
-    const thumbs = await Promise.all(pants.map((k) => (k.current.locked ? null : pantsThumb(k.current))));
+    const thumbs = await Promise.all(pants.map((k) => (shownOf(k).locked ? null : pantsThumb(shownOf(k)))));
     if (id !== pantsDrawId) return; // a newer redraw started (e.g. the filter changed)
-    fillPants(withHeads(pants, pants.map(({ current: p }, i) => { const el = card(
+    fillPants(withHeads(pants, pants.map((k, i) => { const p = shownOf(k); const el = card(
       !state.noBottom && p.kind === state.pants.kind,
       p.locked
         ? `${p.kind.colors.every(isLocked) ? LOCK_TAG : ''}${LOCKED_THUMB}${nameOnly(p)}`
@@ -1019,9 +1036,11 @@
   fadeCanvas.width = fadeCanvas.height = 64;
   const fadeCtx = fadeCanvas.getContext('2d');
   let shown = null;     // { data, slim } currently on the model
+  let waiting = null;   // the skin to put on once the viewer arrives
   let fadeRaf = 0;
   function showSkin(data, slim) {
-    if (!viewer) return;
+    if (!viewer) { waiting = { data: new Uint8ClampedArray(data), slim }; return; }
+    waiting = null;
     cancelAnimationFrame(fadeRaf);
     const from = shown;
     const to = { data: new Uint8ClampedArray(data), slim };
@@ -1457,9 +1476,10 @@
     const T = catalogue(tops), P = catalogue(pants), A = catalogue(accessories);
     for (const k of [...T, ...P, ...A]) for (const c of k.colors) { c.locked = true; c.owned = owned && c.owned !== false; if (extra) c.extra = true; }
     // A kind that's already listed (e.g. a private colourway of a WANDERING® piece) joins it as
-    // more colours, extra ones last, whichever arrives first.
+    // more colours, extra ones last, whichever arrives first. A drop's kind can name the piece it's
+    // a colourway of with base (FRIDAY PROGRAMME®'s JEAN® is springsteen; SAMPLE SALE's one-of-ones).
     const join = (list, kinds) => kinds.filter((k) => {
-      const have = list.find((o) => o.id === k.id);
+      const have = list.find((o) => o.id === k.id || (k.base && (o.id === k.base || o.base === k.base)) || o.base === k.id);
       if (!have) return true;
       for (const c of k.colors) { c.kind = have; have.colors.push(c); }
       have.colors.sort((a, b) => !!a.extra - !!b.extra);
@@ -1470,6 +1490,7 @@
     SHIRTS.push(...join(SHIRTS, T)); PANTS.push(...join(PANTS, P)); ACCS.push(...join(ACCS, A));
     const ids = new Set([...T, ...P, ...A].flatMap((k) => k.colors.map((c) => c.id)));
     FILTERS[filter] = (k) => k.colors.some((c) => ids.has(c.id));
+    FILTERS[filter].ids = ids;   // (shownOf: the card shows this drop's colourway)
     FILTER_NAMES[filter] = label;
     sortLists();
     filtersChanged();

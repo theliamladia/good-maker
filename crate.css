@@ -121,5 +121,8 @@
 .cr-how .gc-steps b { display: block; margin-bottom: 6px; font-weight: var(--w-head); letter-spacing: -0.02em; font-size: 1.05rem; }
 .cr-how .gc-n { display: block; margin-bottom: 14px; font-size: var(--label-size); letter-spacing: 0.2em; opacity: 0.75; }
 .cr-drop-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 1rem; cursor: pointer; }
+.cr-drop-x:disabled { opacity: 0.3; cursor: default; }
+#drop.cr-drop:focus, #drop.cr-drop:focus-visible { outline: none !important; }
+html.cr-lock, html.cr-lock body { overflow: hidden; }
 .cr-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 24px; margin-top: 22px; }
 .cr-rays { display: none; }

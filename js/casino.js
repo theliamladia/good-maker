@@ -7,12 +7,16 @@
   const meOnce = () => (window.__goodMe ||= fetch('/api/me').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null })));
   let me = null, MIN = 1, MAX = 100, busy = false;
 
+  const fmt = (n) => (+n || 0).toLocaleString('en-US');
   let toastT;
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
   const ERR = { coins: 'NOT ENOUGH GOOD® COINS.', bet: 'BET 1 TO 100 GOOD® COINS.', busy: 'ONE MOMENT. TRY AGAIN.', slow_down: 'SLOW DOWN A LITTLE.', no_hand: 'THAT HAND IS OVER.', pick: 'PICK A BET FIRST.', signed_out: 'SIGN IN TO PLAY.', no_odds: 'THAT CAN’T WIN.', no_double: 'DOUBLE ON THE FIRST TWO CARDS ONLY.' };
+  // While a request is out, the table's buttons are off (they'd do nothing, so they shouldn't look live).
   async function play(game, move, extra = {}) {
     if (busy) return null;
     busy = true;
+    const off = [...document.querySelectorAll('.cs-actions button')].filter((b) => !b.disabled);
+    off.forEach((b) => { b.disabled = true; });
     try {
       const r = await fetch('api/crate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'casino', game, move, ...extra }) });
       const j = await r.json().catch(() => ({}));
@@ -21,13 +25,13 @@
       if (j.hist) drawHist(j.hist);
       return j;
     } catch { toast('SOMETHING WENT WRONG. TRY AGAIN.'); return null; }
-    finally { busy = false; }
+    finally { busy = false; off.forEach((b) => { b.disabled = false; }); }
   }
 
   function setCoins(c) {
     if (!me) return;
     me.coins = c;
-    $('wallet').innerHTML = `${me.name} · ${coin}${c} GOOD® COINS`;
+    $('wallet').innerHTML = `${me.name} · ${coin}${fmt(c)} GOOD® COINS`;
     window.GoodNav?.update(me);
   }
 
@@ -129,14 +133,20 @@
     else if (e.target.closest('.cs-straight')) { $('rlN').focus(); choose({ type: 'straight', n: Math.floor(+$('rlN').value) }); }
   });
   $('rlN').addEventListener('input', () => choose({ type: 'straight', n: Math.floor(+$('rlN').value) }));
+  // One spin at a time: SPIN stays off from the tap until the ball has landed, not just for the request.
+  let spinning = false;
   $('rlSpin').onclick = async (e) => {
+    if (spinning) return;
     if (pick.type === 'straight' && !($('rlN').value !== '' && pick.n >= 0 && pick.n <= 36)) { toast('PICK A NUMBER, 0 TO 36.'); return; }
-    const b = betOk(); if (!b || !sure(e.currentTarget, b)) return;
+    const btn = e.currentTarget, b = betOk(); if (!b || !sure(btn, b)) return;
+    spinning = true; btn.disabled = true;
     const ball = $('rlBall'); ball.className = 'cs-ball spin';
     const roll = setInterval(() => { $('rlNum').textContent = Math.floor(Math.random() * 37); }, 70);   // just the look; the server spins
-    const t0 = Date.now(), j = await play('roulette', 'spin', { bet: b, pick });
-    await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));
-    clearInterval(roll);
+    let j = null;
+    try {
+      const t0 = Date.now(); j = await play('roulette', 'spin', { bet: b, pick });
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));
+    } finally { clearInterval(roll); spinning = false; btn.disabled = false; }
     if (!j) { ball.className = 'cs-ball'; $('rlNum').textContent = '–'; return; }
     const s = j.spin;
     ball.className = `cs-ball ${s.color}`; $('rlNum').textContent = s.n;
@@ -185,7 +195,7 @@
     if (st !== 200) {
       // Signed out: show the three tables and how each pays, then SIGN IN TO PLAY.
       if (st === 401) $('preview').hidden = false; else $('soon').hidden = false;
-      $('wallet').innerHTML = me ? `${me.name} · ${coin}${me.coins} GOOD® COINS` : '&nbsp;';
+      $('wallet').innerHTML = me ? `${me.name} · ${coin}${fmt(me.coins)} GOOD® COINS` : '&nbsp;';
       return;
     }
     $('tables').hidden = false;

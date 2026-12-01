@@ -30,6 +30,7 @@
   colors.forEach((c, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cx-band'; b.setAttribute('role', 'listitem');
+    b.tabIndex = -1; // the chips below are the keyboard path to each colour
     b.style.background = fillOf(c);
     b.setAttribute('aria-label', `${label(c)}, open`);
     b.onmouseenter = b.onfocus = () => { $('cxRead').textContent = `${num(i)}  ${label(c)}`; };
@@ -109,11 +110,16 @@
     if (longest > el.clientWidth) el.style.fontSize = `${Math.floor(size * el.clientWidth / longest)}px`;
   }
   addEventListener('resize', () => { if (!room.hidden) fitName(); });
+  // While the room is open, the page behind it can't be reached (Tab stays in the room).
+  const behind = () => [...document.body.children].filter((el) => el !== room && el.tagName !== 'SCRIPT');
   function open(i, from) {
     opener = from;
     paint(i, 0);
     room.hidden = false;
     document.body.style.overflow = 'hidden';
+    behind().forEach((el) => { el.inert = true; });
+    // Back closes the room instead of leaving the page.
+    if (!history.state?.cxRoom) history.pushState({ cxRoom: true }, '');
     fitName();
     // Flood out from the chip that was clicked.
     const r = from.getBoundingClientRect();
@@ -126,7 +132,12 @@
     $('cxClose').focus({ focusVisible: false });
   }
   function close() {
-    const done = () => { room.hidden = true; document.body.style.overflow = ''; (opener?.closest('button') || opener)?.focus(); };
+    if (history.state?.cxRoom) return history.back(); // popstate shuts it
+    shut();
+  }
+  addEventListener('popstate', () => { if (!room.hidden) shut(); });
+  function shut() {
+    const done = () => { room.hidden = true; document.body.style.overflow = ''; behind().forEach((el) => { el.inert = false; }); (opener?.closest('button') || opener)?.focus(); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
     room.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = done;
   }

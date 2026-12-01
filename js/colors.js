@@ -124,4 +124,8 @@ window.GOOD_COLORS = [
   { name: 'FLIGHTLINE', hex: '#2447c9', where: 'FARTHER®: GROUND CREW COVERALL FLIGHTLINE', desc: 'The royal blue of the ground crew. Out on the tarmac before anyone else.' },
   { name: 'SIGNAL', hex: '#ff6a13', where: 'FARTHER®: GROUND CREW COVERALL SIGNAL, the light on MOON®', desc: 'An orange you can see from the tower. Bright on purpose.' },
   { name: 'VISITOR', hex: '#7bd34a', where: 'FARTHER®: VISITOR TEE', desc: 'A green from somewhere else. Friendly, probably.' },
+  { name: 'RUBY', hex: '#9e1030', where: 'GOOD® CRATE Nº004: GOODIE®, SHIRT® II, DOUBBIE® II and CROPPIE® II FOREST/RUBY and RUBY/ALBATROSS, the scarves, MOSAIC® SPRINGSTEEN/RUBY', desc: 'A deep, cold red, like a ribbon on a box under the tree. Bright against the snow.' },
+  { name: 'ALBATROSS', hex: '#e4e6e8', where: 'GOOD® CRATE Nº004: RUBY/ALBATROSS pieces, the scarves, JEAN® ALBATROSS, KILT® ALBATROSS/COCOA', desc: 'A cool white with a little grey in it, the colour of a winter sky over the sea. Clean, never stark.' },
+  { name: 'LEATHER', hex: '#6b3f26', where: 'GOOD® CRATE Nº004: RUGBY® LEATHER/AFTER HOURS', desc: 'A dark, worn brown, like an old armchair by the fire. Warm and a little heavy.' },
+  { name: 'NIGHT HOUR', hex: '#1c2340', where: 'GOOD® CRATE Nº004: SCARF NIGHT HOUR', desc: 'The deep blue of a December night, just after the lights go on. Quiet and cold.' },
 ];

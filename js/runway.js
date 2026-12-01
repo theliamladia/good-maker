@@ -39,12 +39,15 @@
     $('rwError').hidden = true;
     modal.hidden = false;
     window.GoodApp.setModalOpen(true);
+    if (!release && window.GoodUI) release = GoodUI.hold(form);
     ($('rwUser').value ? $('rwPass') : $('rwUser')).focus();
   }
+  let release = null;   // GoodUI.hold: no page scroll, Tab stays in, focus goes back on close
   function close() {
     modal.hidden = true;
     $('rwPass').value = '';
     window.GoodApp.setModalOpen(false);
+    if (release) { release(); release = null; }
   }
   modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
