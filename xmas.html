@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/xmas.css?v=2">
+  <link rel="stylesheet" href="/xmas.css?v=3">
   <link rel="stylesheet" href="/frame.css?v=1">
 </head>
 <body class="xm intro">
@@ -99,11 +99,19 @@
 
   <section class="xm-block xm-crate" aria-labelledby="crateT">
     <header class="xm-head"><h2 id="crateT">THE CRATE</h2><span>03</span></header>
-    <p class="xm-tag">GOOD® CRATE Nº004</p>
-    <p class="xm-set-h">Under the tree, in GOOD® BLUE.</p>
-    <button type="button" class="xm-open" id="open" disabled>UNLOCKS 4 DECEMBER</button>
-    <p class="xm-wallet" id="wallet" aria-live="polite">&nbsp;</p>
-    <p class="xm-wallet" data-coin-timer></p>
+    <div class="xm-crate-row">
+      <figure class="xm-box">
+        <canvas id="crate3d" aria-label="GOOD® CRATE Nº004 in 3D: a GOOD® BLUE present tied with a white ribbon and a bow, snow on the lid, the lid tipped back and the Christmas pieces inside. Drag to turn."></canvas>
+        <figcaption class="xm-tag" id="crateHint">DRAG TO TURN</figcaption>
+      </figure>
+      <div class="xm-crate-copy">
+        <p class="xm-tag">GOOD® CRATE Nº004</p>
+        <p class="xm-set-h">Under the tree, in GOOD® BLUE.</p>
+        <button type="button" class="xm-open" id="open" disabled>UNLOCKS 4 DECEMBER</button>
+        <p class="xm-wallet" id="wallet" aria-live="polite">&nbsp;</p>
+        <p class="xm-wallet" data-coin-timer></p>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -132,8 +140,10 @@
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
 
 <script src="/js/xmas-intro.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js"></script>
 <script src="/js/gooditems.js?v=5"></script>
-<script src="/js/xmas.js?v=1"></script>
+<script src="/js/xmas-crate.js?v=1"></script>
+<script src="/js/xmas.js?v=2"></script>
 <script src="/js/crate-progress.js?v=2" data-crate="4"></script>
 <script src="/js/coin-timer.js?v=2"></script>
 <script src="/js/nav.js?v=7"></script>

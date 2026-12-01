@@ -201,6 +201,7 @@
       return;
     }
     const roll = j.roll, item = table.find((t) => t.id === roll.item) || roll;
+    if (window.XmasCrate && drop.hidden) { $('crate3d').scrollIntoView({ behavior: 'smooth', block: 'center' }); window.XmasCrate.open(); await wait(window.XmasCrate.duration + 200); }   // the present opens first
     drop.hidden = false; document.body.classList.add('xm-dropping');
     $('got').hidden = true; $('dropTag').textContent = 'OPENING…';
     await spin(roll.item);
@@ -231,7 +232,7 @@
     if (state === 'sure') openCrate();
   };
   again.onclick = () => { if (state === 'idle') openCrate(); };
-  const close = () => { if (state === 'busy') return; drop.hidden = true; document.body.classList.remove('xm-dropping'); };
+  const close = () => { if (state === 'busy') return; drop.hidden = true; document.body.classList.remove('xm-dropping'); window.XmasCrate?.reset(); };
   $('dropClose').onclick = close;
   drop.addEventListener('click', (e) => { if (e.target === drop) close(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drop.hidden) close(); });

@@ -77,8 +77,11 @@ canvas.gi-wait { animation: xm-pulse 1.4s ease-in-out infinite; }
 .xm-table td:nth-child(2) { font: 300 14px/1.55 var(--sans); }
 .xm-table td:last-child, .xm-table th:last-child { text-align: right; white-space: nowrap; font: 400 11px var(--mono); letter-spacing: .18em; }
 
-.xm-crate { text-align: center; }
-.xm-crate .xm-head { text-align: left; }
+.xm-crate-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.xm-box { margin: 0; text-align: center; }
+.xm-box canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.xm-box .xm-tag { margin: 8px 0 0; transition: opacity .4s; }
+.xm-crate-copy .xm-wallet { margin-left: 0; }
 .xm-open { display: inline-block; margin-top: 40px; padding: 18px 30px; border: 1px solid #fff; background: transparent; color: #fff; font: 700 10.5px var(--mono); letter-spacing: .2em; cursor: pointer; }
 .xm-open:disabled { opacity: .5; cursor: default; }
 .xm-open:not(:disabled):hover, .xm-open.xm-sure { background: #fff; color: var(--night); }
@@ -116,6 +119,8 @@ canvas.gi-wait { animation: xm-pulse 1.4s ease-in-out infinite; }
   .xm-set-row { grid-template-columns: minmax(0, 1fr); row-gap: 20px; max-width: 520px; }
 }
 @media (max-width: 640px) {
+  .xm-crate-row { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .xm-crate-copy .xm-wallet { margin-left: auto; }
   .xm-got { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .xm-got-actions { justify-content: center; }
   .xm-reel-card { flex-basis: 112px; }
