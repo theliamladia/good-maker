@@ -1,0 +1,125 @@
+/* A Very GOOD® Christmas (/xmas): GOOD® CRATE Nº004 · IM WEEWY SOWWY. A snowy Christmas night (NIGHT HOUR™,
+   snow falling behind the page), white type, Inter + Space Mono labels, thin white rules. Every piece is shown
+   on a white model, all white but the piece; no glow behind them. */
+:root { --blue: #0000ff; --night: #1c2340; --ink: #fff; --mono: 'Space Mono', monospace; --sans: Inter, system-ui, sans-serif; --side: clamp(20px, 9vw, 170px); }
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body { margin: 0; background: linear-gradient(180deg, var(--night) 0, #141a33 60vh, #10152b 100%) fixed; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body.intro { overflow: hidden; }
+a { color: inherit; }
+.xm-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.xm-main, .xm-foot, .site-foot { position: relative; z-index: 1; }
+.site-foot, .site-header { background: transparent !important; }
+.coin { display: inline-block; width: 1.15em; height: 1.15em; background: url(/assets/coin.svg) center / contain no-repeat; vertical-align: -0.22em; margin-right: 0.3em; }
+
+/* ---------- intro (drawn by js/xmas-intro.js) ---------- */
+.xm-intro { position: fixed; inset: 0; z-index: 60; background: var(--night); overflow: hidden; }
+.xm-intro[hidden] { display: none; }
+.xm-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.xm-title { position: absolute; left: 0; right: 0; bottom: 14vh; padding: 0 24px; text-align: center; opacity: 0; pointer-events: none; }
+.xm-skip { position: absolute; right: 20px; bottom: 20px; background: none; border: 1px solid rgba(255, 255, 255, .5); color: #fff; font: 400 11px var(--mono); letter-spacing: .22em; padding: 8px 12px; cursor: pointer; }
+
+/* ---------- page ---------- */
+.xm-main { padding: 0 var(--side); }
+.xm-tag { font: 400 11.5px var(--mono); letter-spacing: .22em; opacity: .8; margin: 0 0 28px; }
+.xm-h { font: 500 clamp(36px, 6.2vw, 84px)/1.04 var(--sans); letter-spacing: -.035em; margin: 0; }
+.xm-lede { font: 300 clamp(16px, 1.6vw, 19px)/1.6 var(--sans); max-width: 30em; margin: 24px auto 0; opacity: .88; }
+.xm-hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 140px 0 90px; }
+.xm-timer { margin-top: 64px; }
+.xm-timer .xm-tag { margin-bottom: 18px; }
+.xm-count { display: flex; justify-content: center; gap: clamp(18px, 4vw, 48px); margin: 0; }
+.xm-count span { display: grid; gap: 8px; font: 400 10px var(--mono); letter-spacing: .22em; opacity: .85; }
+.xm-count b { font: 400 clamp(34px, 5vw, 56px)/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; opacity: 1; }
+.xm-count.xm-live { font: 500 clamp(22px, 3vw, 32px)/1.2 var(--sans); letter-spacing: -.02em; }
+.xm-go { display: inline-block; margin-top: 56px; font: 400 11px var(--mono); letter-spacing: .22em; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 4px; }
+
+/* the completionist banner: a band of NIGHT HOUR between the hero and the items */
+.xm-set { margin: 0 calc(-1 * var(--side)); padding: 90px var(--side) 100px; background: rgba(255, 255, 255, .05); border-top: 1px solid rgba(255, 255, 255, .9); border-bottom: 1px solid rgba(255, 255, 255, .9); text-align: center; }
+.xm-set-h { font: 500 clamp(24px, 3vw, 38px)/1.15 var(--sans); letter-spacing: -.03em; margin: 0; }
+.xm-set .xm-copy { margin: 20px auto 0; }
+.xm-set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 40px); max-width: 1100px; margin: 64px auto 0; }
+.xm-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(8px, 1.6vw, 20px); }
+.xm-pair.xm-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.xm-op { font: 300 clamp(28px, 4vw, 48px)/1 var(--sans); opacity: .6; }
+.xm-copy { font: 300 16px/1.65 var(--sans); max-width: 32em; margin: 18px 0 0; opacity: .88; }
+.xm-copy a { text-underline-offset: 3px; }
+.xm-fine { font-size: 14px; opacity: .7; margin-top: 36px; }
+
+.xm-block { border-top: 1px solid rgba(255, 255, 255, .9); padding: 56px 0 120px; }
+.xm-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 48px; }
+.xm-head h2 { font: 400 11.5px var(--mono); letter-spacing: .22em; margin: 0; }
+.xm-head span { font: 400 11.5px var(--mono); letter-spacing: .22em; opacity: .6; }
+.xm-sub { margin-top: 84px; }
+.xm-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 64px clamp(24px, 3vw, 48px); }
+.xm-item { margin: 0; text-align: center; user-select: none; -webkit-user-select: none; }
+.xm-item canvas, .xm-set-row canvas { display: block; width: 100%; max-width: 220px; margin: 0 auto; aspect-ratio: 420 / 640; object-fit: contain; pointer-events: none; }
+.xm-item figcaption { display: grid; gap: 7px; justify-items: center; margin-top: 14px; }
+.xm-item .p { font: 500 15px/1.35 var(--sans); letter-spacing: -.01em; }
+.xm-item .c, .xm-item .r { font: 400 10px/1.5 var(--mono); letter-spacing: .2em; opacity: .8; }
+.xm-item.xm-t-chase .r { color: #f7cac9; opacity: 1; }
+.xm-item.xm-own .r::after { content: ' · YOURS'; }
+.xm-dots { display: inline-flex; gap: 4px; }
+.xm-dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
+.xm-set-row figure { margin: 0; text-align: center; }
+.xm-set-row figcaption { display: grid; gap: 6px; margin-top: 12px; font: 400 10px/1.5 var(--mono); letter-spacing: .18em; }
+.xm-set-row figcaption b { font: 500 14px/1.3 var(--sans); letter-spacing: -.01em; }
+.xm-set-row .xm-have { color: #f7cac9; }
+@keyframes xm-pulse { 50% { opacity: .55; } }
+canvas.gi-wait { animation: xm-pulse 1.4s ease-in-out infinite; }
+
+.xm-table { width: 100%; border-collapse: collapse; font: 400 15px/1.4 var(--sans); }
+.xm-table th { text-align: left; font: 400 10.5px var(--mono); letter-spacing: .22em; opacity: .7; padding: 0 12px 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .5); }
+.xm-table td { padding: 16px 12px 16px 0; border-bottom: 1px solid rgba(255, 255, 255, .25); vertical-align: middle; }
+.xm-table td:first-child { font: 400 11px var(--mono); letter-spacing: .2em; opacity: .8; white-space: nowrap; }
+.xm-table td:nth-child(2) { font: 300 14px/1.55 var(--sans); }
+.xm-table td:last-child, .xm-table th:last-child { text-align: right; white-space: nowrap; font: 400 11px var(--mono); letter-spacing: .18em; }
+
+.xm-crate { text-align: center; }
+.xm-crate .xm-head { text-align: left; }
+.xm-open { display: inline-block; margin-top: 40px; padding: 18px 30px; border: 1px solid #fff; background: transparent; color: #fff; font: 700 10.5px var(--mono); letter-spacing: .2em; cursor: pointer; }
+.xm-open:disabled { opacity: .5; cursor: default; }
+.xm-open:not(:disabled):hover, .xm-open.xm-sure { background: #fff; color: var(--night); }
+.xm-wallet { font: 400 10.5px/1.7 var(--mono); letter-spacing: .18em; margin: 20px auto 0; opacity: .85; max-width: 46em; }
+
+/* the unboxing */
+.xm-drop { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; padding: 20px; background: rgba(8, 10, 28, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.xm-drop[hidden] { display: none; }
+.xm-drop-card { position: relative; width: min(1040px, 100%); min-width: 0; max-height: calc(100vh - 40px); overflow: auto; background: var(--night); border: 1px solid rgba(255, 255, 255, .5); padding: clamp(28px, 6vw, 72px); }
+.xm-drop-x { position: absolute; top: 16px; right: 20px; background: none; border: 0; color: #fff; font: 400 14px var(--mono); cursor: pointer; }
+.xm-reel { position: relative; overflow: hidden; margin-top: 24px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .3); border-bottom: 1px solid rgba(255, 255, 255, .3); }
+.xm-reel[hidden] { display: none; }
+.xm-strip { display: flex; gap: 14px; width: max-content; will-change: transform; }
+.xm-reel-card { flex: 0 0 150px; display: grid; gap: 10px; padding: 14px; background: rgba(255, 255, 255, .08); }
+.xm-reel-card canvas { width: 100%; aspect-ratio: 420 / 640; object-fit: contain; }
+.xm-reel-card span { font: 400 10px/1.5 var(--mono); letter-spacing: .14em; }
+.xm-reel-card.xm-t-rare, .xm-reel-card.xm-t-scarf { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.xm-reel-card.xm-t-chase { box-shadow: inset 0 0 0 1px #f7cac9; }
+.xm-reel-card.xm-under, .xm-reel-card.xm-won { background: rgba(255, 255, 255, .28); }
+.xm-marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #fff; }
+.xm-got { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 24px; }
+.xm-got[hidden] { display: none; }
+.xm-got canvas { width: 100%; max-width: 260px; aspect-ratio: 420 / 640; object-fit: contain; justify-self: center; }
+.xm-got-c { display: block; margin-top: 14px; font: 400 10.5px var(--mono); letter-spacing: .22em; opacity: .85; }
+.xm-serial { font: 400 11px var(--mono); letter-spacing: .22em; margin: 14px 0 0; }
+.xm-got-actions { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; }
+.xm-got-actions .xm-go { margin-top: 0; }
+.xm-ach { font-weight: 700; }
+.xm-dropping { overflow: hidden; }
+
+.xm-foot { display: flex; justify-content: space-between; gap: 20px; padding: 26px var(--side); border-top: 1px solid rgba(255, 255, 255, .9); font: 400 10.5px var(--mono); letter-spacing: .22em; }
+
+@media (max-width: 900px) {
+  .xm-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 20px; }
+  .xm-set-row { grid-template-columns: minmax(0, 1fr); row-gap: 20px; max-width: 520px; }
+}
+@media (max-width: 640px) {
+  .xm-got { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .xm-got-actions { justify-content: center; }
+  .xm-reel-card { flex-basis: 112px; }
+  .xm-table thead { display: none; }
+  .xm-table tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .25); }
+  .xm-table td { padding: 0; border: 0; }
+  .xm-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .xm-foot { flex-direction: column; gap: 8px; }
+}
+body.intro .casino-chip { display: none; }   /* not over the sleigh */

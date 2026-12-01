@@ -29,7 +29,7 @@
   const rankOf = (k) => (isBasic(k) ? 0 : k.season === 2 && !k.drop ? 1 : k.drop === 'crate3' ? 2 : k.drop === 'crate2' ? 3 : !k.drop ? 4 : 5);
   // ALL: the latest collection first, then everything else A–Z (by name, ignoring ® ™ marks).
   // LATEST_FIRST is newest collection first; the first one that has pieces in the lists leads.
-  const LATEST_FIRST = ['cozy', 'farther', 'friday', 'qg', 'crate3'];
+  const LATEST_FIRST = ['crate4', 'cozy', 'farther', 'friday', 'qg', 'crate3'];
   const plain = (k) => (k.name || '').replace(/[®™ⓤ]/g, '').trim();
   // ALL comes in three sections: NEW (that collection), THE BASICS, then everything else; each A–Z.
   let lead = null;
@@ -56,25 +56,28 @@
     crate1: (k) => CRATE1.has(k.id) || k.colors.some((c) => CRATE1.has(c.id)),
     crate2: (k) => k.drop === 'crate2',
     crate3: (k) => k.drop === 'crate3',
+    crate4: (k) => k.drop === 'crate4' || k.colors.some((c) => String(c.id).startsWith('c4-')),
     fall: (k) => k.season === 2,
     deep: (k) => k.drop === 'deep',
     baby: (k) => k.line === 'baby',
   };
   // The names on the filter row (js/maker-ui.js); drops that arrive later add theirs (addDrop).
-  const FILTER_NAMES = { all: 'ALL', basics: 'THE BASICS', fall: 'FALL®', current: 'THIS SEASON', crate3: 'CRATE Nº003', crate2: 'CRATE Nº002', crate1: 'CRATE Nº001', deep: 'DEEP END®', baby: 'BABY®' };
+  const FILTER_NAMES = { all: 'ALL', basics: 'THE BASICS', fall: 'FALL®', current: 'THIS SEASON', crate4: 'CRATE Nº004', crate3: 'CRATE Nº003', crate2: 'CRATE Nº002', crate1: 'CRATE Nº001', deep: 'DEEP END®', baby: 'BABY®' };
   const filtersChanged = () => document.dispatchEvent(new CustomEvent('good:filters'));
   sortLists();
   // HIDE LOCKED (the checkbox under the filters): pieces you can't wear yet drop out of the lists.
   const inSeason = (k) => (FILTERS[state.filter] || FILTERS.all)(k) && !(state.hideLocked && k.colors.every(isLocked));
   // Where a locked piece comes from, for the LOCKED note under the colours and on DOWNLOAD.
   const crateOf = (c) => (String(c.id).startsWith('hse-') ? { name: 'MARKET®', href: 'market#house', verb: 'BUY IT ON', sale: true }
+    : /^c4-doubbie-ii-(sowwy-weewy|weewy-sowwy)$/.test(c.id) ? { name: 'THE SOWWY SET', href: 'xmas#set', verb: 'COMPLETE' }
+    : String(c.id).startsWith('c4-') ? { name: 'GOOD® CRATE Nº004', href: 'xmas' }
     : c.kind && c.kind.drop === 'crate3' ? { name: 'GOOD® CRATE Nº003', href: 'dynamics#crateT' }
     : c.kind && c.kind.drop === 'crate2' ? { name: 'GOOD® CRATE Nº002', href: 'inmotion' }
     : CRATE1.has(c.id) || (c.kind && CRATE1.has(c.kind.id)) ? { name: 'GOOD® CRATE Nº001', href: 'crate' } : { name: 'A GOOD® CRATE', href: 'releases' });
   // The odds of pulling each crate piece (api/crate), for the LOCKED note: fetched once, after boot.
   const ODDS = new Map();
   const fmtPct = (p) => `${p < 1 ? p.toFixed(1) : String(+p.toFixed(1)).replace(/\.0$/, '')}%`;
-  setTimeout(() => Promise.all(['api/crate', 'api/crate?crate=2', 'api/crate?crate=3'].map((u) => fetch(u).then((r) => r.json()).catch(() => ({}))))
+  setTimeout(() => Promise.all(['api/crate', 'api/crate?crate=2', 'api/crate?crate=3', 'api/crate?crate=4'].map((u) => fetch(u).then((r) => r.json()).catch(() => ({}))))
     .then((cs) => { for (const c of cs) for (const it of c.items || []) if (typeof it.pct === 'number') ODDS.set(it.id, it.pct); try { drawOutfits(); } catch {} }), 1500);
   const LOCK_TAG = '<span class="lock-tag" role="img" aria-label="Locked"></span>';   // a small hollow dot
   // ALL keeps its sections (sortLists); any other filter is plain A–Z.
@@ -645,7 +648,7 @@
     label.textContent = selected.color || '';
     if (isLocked(selected)) {
       const src = crateOf(selected), get = document.createElement('a');
-      get.className = 'sw-get'; get.href = src.href; get.textContent = src.sale ? 'TODAY ON SAMPLE SALE · BUY IT ON MARKET® →' : `LOCKED · ${ODDS.has(selected.id) ? `${fmtPct(ODDS.get(selected.id))} IN` : 'IN'} ${src.name} · OPEN IT →`;
+      get.className = 'sw-get'; get.href = src.href; get.textContent = src.sale ? 'TODAY ON SAMPLE SALE · BUY IT ON MARKET® →' : src.verb === 'COMPLETE' ? 'LOCKED · COMPLETE THE SOWWY SET →' : `LOCKED · ${ODDS.has(selected.id) ? `${fmtPct(ODDS.get(selected.id))} IN` : 'IN'} ${src.name} · OPEN IT →`;
       label.append(document.createElement('br'), get);
     }
   }

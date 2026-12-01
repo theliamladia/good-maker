@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Very GOOD® Christmas · GOOD® CRATE Nº004</title>
+  <meta name="description" content="A Very GOOD® Christmas. GOOD® CRATE Nº004 · IM WEEWY SOWWY: enjoy the yuletide with your favorite atelier with this wondrous crate. Unlocks 4 December.">
+  <meta name="theme-color" content="#1c2340">
+  <meta property="og:site_name" content="GOOD®">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://good.leems.me/xmas">
+  <meta property="og:title" content="A Very GOOD® Christmas">
+  <meta property="og:description" content="GOOD® CRATE Nº004 · IM WEEWY SOWWY. Unlocks 4 December.">
+  <meta property="og:image" content="https://good.leems.me/assets/og-xmas.jpg">
+  <meta property="og:image:secure_url" content="https://good.leems.me/assets/og-xmas.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A GOOD® BLUE sleigh pulled by Santa Claus in GOOD® BLUE and his reindeer across a snowy night sky, over the words A Very GOOD® Christmas.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Very GOOD® Christmas">
+  <meta name="twitter:description" content="GOOD® CRATE Nº004 · IM WEEWY SOWWY. Unlocks 4 December.">
+  <meta name="twitter:image" content="https://good.leems.me/assets/og-xmas.jpg">
+  <meta name="twitter:image:alt" content="A GOOD® BLUE sleigh pulled by Santa Claus in GOOD® BLUE and his reindeer across a snowy night sky, over the words A Very GOOD® Christmas.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/xmas.css?v=1">
+  <link rel="stylesheet" href="/frame.css?v=1">
+</head>
+<body class="xm intro">
+
+<!-- The intro: a snowy night; Santa Claus (in GOOD® BLUE) and his reindeer pull the GOOD® BLUE sleigh across, then the title. -->
+<div class="xm-intro" id="intro" aria-hidden="true">
+  <canvas id="sky"></canvas>
+  <div class="xm-title" id="introTitle">
+    <p class="xm-h">A Very GOOD® Christmas</p>
+    <p class="xm-lede">Enjoy the yuletide with your favorite atelier with this wondrous crate.</p>
+  </div>
+  <button type="button" class="xm-skip" id="skip">SKIP ▸</button>
+</div>
+
+<header class="site-header">
+  <a class="wordmark" href="/">GOOD®</a>
+  <nav class="site-nav" aria-label="Main">
+    <a class="nav-link mono" href="/">MAKER®</a>
+    <a class="nav-link mono" href="/releases" aria-current="page">RELEASES®</a>
+    <a class="nav-link mono" href="crates">CRATES®</a>
+    <a class="nav-link mono" href="market">MARKET®</a>
+    <a class="nav-link mono" href="casino">CASINO®</a>
+    <a class="nav-link mono" href="members">MEMBERS®</a>
+    <a class="nav-link nav-sec mono" href="colors">COLORS®</a>
+    <a class="nav-link nav-sec mono" href="study">STUDY®</a>
+    <a class="nav-link nav-sec mono" href="collaborations">COLLABORATIONS®</a>
+    <a class="nav-link nav-acct mono" href="account" data-acct>SIGN IN</a>
+  </nav>
+</header>
+
+<main class="xm-main" id="main">
+  <section class="xm-hero">
+    <p class="xm-tag">GOOD® CRATE Nº004 · IM WEEWY SOWWY</p>
+    <h1 class="xm-h">A Very GOOD® Christmas</h1>
+    <p class="xm-lede">Enjoy the yuletide with your favorite atelier with this wondrous crate.</p>
+    <div class="xm-timer" id="timer" aria-live="polite">
+      <p class="xm-tag" id="timerTag">UNLOCKS 4 DECEMBER · 00:00 ET</p>
+      <p class="xm-count" id="count"><span><b>--</b>DAYS</span><span><b>--</b>HRS</span><span><b>--</b>MIN</span><span><b>--</b>SEC</span></p>
+    </div>
+    <a class="xm-go" href="#itemsT">SEE WHAT'S INSIDE ↓</a>
+  </section>
+
+  <section class="xm-set" id="set" aria-labelledby="setT">
+    <p class="xm-tag" id="setT">COMPLETIONIST BONUS · THE SOWWY SET</p>
+    <p class="xm-set-h">Own both SOWWY shirts. Unlock both DOUBBIE® IIs.</p>
+    <p class="xm-copy">Unlock I'M SOWWY from <a href="/crate">GOOD® CRATE Nº001</a> and IM WEEWY SOWWY from the Christmas crate, and the two exclusive DOUBBIE® IIs are yours. They're in no crate.</p>
+    <div class="xm-set-row" id="setRow"></div>
+  </section>
+
+  <section class="xm-block" aria-labelledby="itemsT">
+    <header class="xm-head"><h2 id="itemsT">THE ITEMS</h2><span>01</span></header>
+    <p class="xm-tag" id="itemsCount">EVERY PIECE IN THE CRATE · ODDS PER CRATE</p>
+    <p class="xm-tag xm-sub">THE CHASE</p>
+    <div class="xm-items" id="itemsChase"></div>
+    <p class="xm-tag xm-sub">THE SCARVES</p>
+    <div class="xm-items" id="itemsScarf"></div>
+    <p class="xm-tag xm-sub">THE RARES</p>
+    <div class="xm-items" id="itemsRare"></div>
+    <p class="xm-tag xm-sub">THE COMMONS</p>
+    <div class="xm-items" id="itemsCore"></div>
+  </section>
+
+  <section class="xm-block" aria-labelledby="oddsT">
+    <header class="xm-head"><h2 id="oddsT">THE ODDS</h2><span>02</span></header>
+    <table class="xm-table"><thead><tr><th scope="col">TIER</th><th scope="col">WHAT'S IN IT</th><th scope="col">ODDS PER CRATE</th></tr></thead><tbody id="odds"></tbody></table>
+    <p class="xm-copy xm-fine">5 GOOD® COINS a crate. Every pull is serialized and goes to MY INVENTORY®; own one to wear it in MAKER®. A piece you already have refunds 2 GOOD® COINS.</p>
+  </section>
+
+  <section class="xm-block xm-crate" aria-labelledby="crateT">
+    <header class="xm-head"><h2 id="crateT">THE CRATE</h2><span>03</span></header>
+    <p class="xm-tag">GOOD® CRATE Nº004</p>
+    <p class="xm-set-h">Under the tree, in GOOD® BLUE.</p>
+    <button type="button" class="xm-open" id="open" disabled>UNLOCKS 4 DECEMBER</button>
+    <p class="xm-wallet" id="wallet" aria-live="polite">&nbsp;</p>
+    <p class="xm-wallet" data-coin-timer></p>
+  </section>
+</main>
+
+<!-- The unboxing: the reel, then the piece. -->
+<div class="xm-drop" id="drop" hidden>
+  <div class="xm-drop-card" role="dialog" aria-modal="true" aria-labelledby="dropTag">
+    <button type="button" class="xm-drop-x" id="dropClose" aria-label="Close">✕</button>
+    <p class="xm-tag" id="dropTag">OPENING…</p>
+    <div class="xm-reel" id="reel"><div class="xm-strip" id="strip"></div><i class="xm-marker" aria-hidden="true"></i></div>
+    <div class="xm-got" id="got" hidden>
+      <canvas id="gotFig" aria-hidden="true"></canvas>
+      <div>
+        <p class="xm-set-h" id="gotName"></p>
+        <p class="xm-serial" id="gotSerial"></p>
+        <p class="xm-copy" id="gotMeta"></p>
+        <div class="xm-got-actions">
+          <button type="button" class="xm-open" id="again">OPEN ANOTHER</button>
+          <a class="xm-go" href="/">WEAR IT IN MAKER® →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xm-foot"><span>GOOD® CRATE Nº004 · IM WEEWY SOWWY</span><span>A VERY GOOD® CHRISTMAS</span></div>
+<footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
+
+<script src="/js/xmas-intro.js?v=1"></script>
+<script src="/js/gooditems.js?v=5"></script>
+<script src="/js/xmas.js?v=1"></script>
+<script src="/js/crate-progress.js?v=2" data-crate="4"></script>
+<script src="/js/coin-timer.js?v=2"></script>
+<script src="/js/nav.js?v=7"></script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 //   GET  /api/crate?crate=2             -> GOOD® CRATE Nº002 (ART® IN MOTION): { price, refund, open, items: [... pulled] }
 //   POST /api/crate { action: 'open', crate: 2 } -> the same, rolled from Nº002
 //   GET  /api/crate?crate=3 · POST { action: 'open', crate: 3 } -> GOOD® CRATE Nº003 (DYNAMICS® I), the same way
+//   GET  /api/crate?crate=4 · POST { action: 'open', crate: 4 } -> GOOD® CRATE Nº004 (IM WEEWY SOWWY): open (and opensAt)
+//        say whether it can be opened yet; the response to a pull may carry bonus: [...] (the SOWWY set, api/_crate.js)
 //   GET  /api/crate                     -> { price, refund, goldOdds, items: [{ id, name, color, tier, pct, pulled }] }
 //   POST /api/crate { action: 'open' }  -> { roll: { id, item, serial, gold, dup }, coins }
 //   POST /api/crate { action: 'reset' } -> owner only: clears the owner's own pulls (testing; serials are never reused)
@@ -18,7 +20,9 @@
 const crypto = require('crypto');
 const { redis, configured, overLimit, parseBody } = require('./_redis');
 const { currentUser, saveUser, isOwner, slugOf } = require('./_account');
-const { ITEMS, ODDS, GOLD_ODDS, PRICE, REFUND, table, ITEMS2, ODDS2, table2, ITEMS3, ODDS3, table3 } = require('./_crate');
+const { ITEMS, ODDS, GOLD_ODDS, PRICE, REFUND, table, ITEMS2, ODDS2, table2, ITEMS3, ODDS3, table3, OPEN4, ITEMS4, ODDS4, table4, SOWWY_SET } = require('./_crate');
+// GOOD® CRATE Nº004 opens at OPEN4 (CRATE4_EARLY=1 opens it early on the local dev server only).
+const open4 = () => Date.now() >= OPEN4 || (process.env.CRATE4_EARLY === '1' && !process.env.VERCEL);
 const ACH = require('./_achievements');
 const HOUSE = require('./_house');
 const CASINO = require('./_casino');
@@ -29,6 +33,14 @@ function pick(odds) {
   let r = crypto.randomInt(0, total);
   for (const [id, p] of odds) { r -= Math.round(p * 100); if (r < 0) return id; }
   return odds[odds.length - 1][0];
+}
+// The SOWWY set: the pull that completes it (an I'M SOWWY SHIRT® from Nº001 + the IM WEEWY SOWWY SHIRT® II)
+// says so once. The DOUBBIE® IIs themselves unlock through api/_account.js (unlocksFor), from what's owned.
+async function sowwySet(uid) {
+  const owned = new Set((await redis('SMEMBERS', `user:${uid}:owned`)) || []);
+  const done = SOWWY_SET.needAny.some((i) => owned.has(i)) && SOWWY_SET.needAll.every((i) => owned.has(i));
+  if (!done || !(await redis('SET', `user:${uid}:set:sowwy`, 1, 'NX'))) return null;
+  return SOWWY_SET.unlock.map((id) => ({ id, name: 'DOUBBIE® II', color: id.endsWith('sowwy-weewy') ? "I'M SOWWY/IM WEEWY SOWWY" : "IM WEEWY SOWWY/I'M SOWWY" }));
 }
 const serialOf = (n) => `GD-${String(n).padStart(3, '0')}`;
 
@@ -217,14 +229,15 @@ module.exports = async function handler(req, res) {
     } catch { res.status(502).json({ error: 'storage' }); return; }
   }
   // GOOD® CRATE Nº002 (ART® IN MOTION, /inmotion) and Nº003 (DYNAMICS® I, /dynamics): the pieces, odds and copies pulled.
-  const LATER = { 2: [ITEMS2, table2], 3: [ITEMS3, table3] };
+  const LATER = { 2: [ITEMS2, table2], 3: [ITEMS3, table3], 4: [ITEMS4, table4] };
   const later = req.query && Object.hasOwn(LATER, String(req.query.crate)) ? LATER[String(req.query.crate)] : null;
   if (req.method === 'GET' && later) {
     let pulled = {};
     try {
       if (configured()) { const ids = Object.keys(later[0]); const n = await redis('MGET', ...ids.map((id) => `crate:serial:${id}`)); pulled = Object.fromEntries(ids.map((id, i) => [id, +(n && n[i]) || 0])); }
     } catch { pulled = {}; }
-    res.status(200).json({ price: PRICE, refund: REFUND, open: true, items: later[1]().map((it) => ({ ...it, pulled: pulled[it.id] })) });
+    const four = later[0] === ITEMS4;
+    res.status(200).json({ price: PRICE, refund: REFUND, open: four ? open4() : true, ...(four ? { opensAt: new Date(OPEN4).toISOString(), set: SOWWY_SET } : {}), items: later[1]().map((it) => ({ ...it, pulled: pulled[it.id] })) });
     return;
   }
   if (req.method === 'GET') {
@@ -245,6 +258,7 @@ module.exports = async function handler(req, res) {
     const body = parseBody(req), action = body.action;
     const two = String(body.crate) === '2';   // GOOD® CRATE Nº002
     const three = String(body.crate) === '3'; // GOOD® CRATE Nº003
+    const four = String(body.crate) === '4';  // GOOD® CRATE Nº004
     if (action === 'reset' && isOwner(me)) {
       // Keeps the owner's GD-999 set and clears the owner's other pulls. Serial
       // counters are never rewound: other accounts still hold those numbers.
@@ -275,6 +289,7 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'casino') { await CASINO.play(req, res, me, body, { lockUser, unlockUser }); return; }
     if (action !== 'open') { res.status(400).json({ error: 'action' }); return; }
+    if (four && !open4()) { res.status(403).json({ error: 'not_open', opensAt: new Date(OPEN4).toISOString() }); return; }
     await dedupeSerials();
     if (await overLimit(req, `crate:${me.uid}`, 20)) { res.status(429).json({ error: 'slow_down' }); return; }
     // One open at a time per account, so coins can't be spent twice.
@@ -285,8 +300,8 @@ module.exports = async function handler(req, res) {
       const user = raw ? JSON.parse(raw) : null;
       if (!user) { res.status(401).json({ error: 'signed_out' }); return; }
       if ((user.coins || 0) < PRICE) { res.status(402).json({ error: 'coins', coins: user.coins || 0, price: PRICE }); return; }
-      let id = pick(three ? ODDS3 : two ? ODDS2 : ODDS);
-      const gold = !two && !three && id === 'GOLD';
+      let id = pick(four ? ODDS4 : three ? ODDS3 : two ? ODDS2 : ODDS);
+      const gold = !two && !three && !four && id === 'GOLD';
       if (gold) id = pick(GOLD_ODDS);
       const n = await redis('INCR', `crate:serial:${id}`);
       const fresh = await redis('SADD', `user:${user.uid}:owned`, id);
@@ -296,8 +311,9 @@ module.exports = async function handler(req, res) {
       user.coins = (user.coins || 0) - PRICE + (dup ? REFUND : 0);
       await saveUser(user);
       const achievements = await ACH.onPull(user.uid, id);
-      const it = (three ? ITEMS3 : two ? ITEMS2 : ITEMS)[id];
-      res.status(200).json({ roll: { ...entry, name: it.name, color: it.color, tier: it.tier, gold, dup, refund: dup ? REFUND : 0 }, coins: user.coins, achievements });
+      const it = (four ? ITEMS4 : three ? ITEMS3 : two ? ITEMS2 : ITEMS)[id];
+      const bonus = await sowwySet(user.uid);
+      res.status(200).json({ roll: { ...entry, name: it.name, color: it.color, tier: it.tier, gold, dup, refund: dup ? REFUND : 0 }, coins: user.coins, achievements, ...(bonus ? { bonus } : {}) });
     } finally {
       await redis('DEL', lock);
     }

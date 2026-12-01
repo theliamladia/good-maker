@@ -13,4 +13,5 @@
 // Example (commented out on purpose; not a real drop):
 // { id: 'example-fw26-d1', label: 'FW26 · DELIVERY 1', name: 'GOOD® CRATE Nº00X', date: '2026-12-01T17:00:00Z', href: '/releases' },
 window.GOOD_UPCOMING = [
+  { id: 'crate-004', label: 'A VERY GOOD® CHRISTMAS', name: 'GOOD® CRATE Nº004 · IM WEEWY SOWWY', date: '2026-12-04T00:00:00-05:00', href: '/xmas' },
 ];

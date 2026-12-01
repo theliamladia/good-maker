@@ -127,4 +127,41 @@ const ITEMS3 = {
 const table3 = () => Object.entries(ITEMS3).map(([id, it]) => ({ id, ...it }));
 const ODDS3 = Object.entries(ITEMS3).map(([id, it]) => [id, it.pct]);
 
-module.exports = { ITEMS, ODDS, GOLD_ODDS, PRICE, REFUND, table, ITEMS2, ODDS2, table2, ITEMS3, ODDS3, table3 };
+// GOOD® CRATE Nº004 · IM WEEWY SOWWY (/xmas; GET /api/crate?crate=4, POST { action: 'open', crate: 4 }).
+// Opens OPEN4 (4 December 2026, midnight New York); until then the page previews it and opening is refused.
+// Chases 1% each, SCARF® 1.5% (striped) / 2% (solid), rares 3%, commons 6.5%. Colour ids join their MAKER®
+// kinds (js/outfits.js, drop: 'crate4'). The SOWWY set (api/_account.js) isn't in the crate: own an I'M SOWWY
+// SHIRT® from Nº001 and the IM WEEWY SOWWY SHIRT® II, and both DOUBBIE® II SOWWY colourways unlock.
+const OPEN4 = Date.parse('2026-12-04T00:00:00-05:00');
+const ITEMS4 = {
+  "c4-goodie-im-weewy-sowwy": { name: "GOODIE®", color: "IM WEEWY SOWWY", tier: 'chase', chase: true, pct: 1, tex: 'c4-goodie-im-weewy-sowwy-classic', unlock: 'c4-goodie-im-weewy-sowwy' },
+  "c4-shirt-ii-im-weewy-sowwy": { name: "SHIRT® II", color: "IM WEEWY SOWWY", tier: 'chase', chase: true, pct: 1, tex: 'c4-shirt-ii-im-weewy-sowwy-classic', unlock: 'c4-shirt-ii-im-weewy-sowwy', hem: true },
+  "c4-scarf-ruby-albatross": { name: "SCARF®", color: "RUBY™/ALBATROSS™", tier: 'scarf', pct: 1.5, tex: 'c4-scarf-ruby-albatross', accessory: true, unlock: 'c4-scarf-ruby-albatross' },
+  "c4-scarf-forest-ruby": { name: "SCARF®", color: "FOREST™/RUBY™", tier: 'scarf', pct: 1.5, tex: 'c4-scarf-forest-ruby', accessory: true, unlock: 'c4-scarf-forest-ruby' },
+  "c4-scarf-ruby": { name: "SCARF®", color: "RUBY™", tier: 'scarf', pct: 2, tex: 'c4-scarf-ruby', accessory: true, unlock: 'c4-scarf-ruby' },
+  "c4-scarf-albatross": { name: "SCARF®", color: "ALBATROSS™", tier: 'scarf', pct: 2, tex: 'c4-scarf-albatross', accessory: true, unlock: 'c4-scarf-albatross' },
+  "c4-scarf-night-hour": { name: "SCARF®", color: "NIGHT HOUR™", tier: 'scarf', pct: 2, tex: 'c4-scarf-night-hour', accessory: true, unlock: 'c4-scarf-night-hour' },
+  "c4-goodie-forest-ruby": { name: "GOODIE®", color: "FOREST™/RUBY™", tier: 'rare', pct: 3, tex: 'c4-goodie-forest-ruby-classic', unlock: 'c4-goodie-forest-ruby' },
+  "c4-doubbie-ii-forest-ruby": { name: "DOUBBIE® II", color: "FOREST™/RUBY™", tier: 'rare', pct: 3, tex: 'c4-doubbie-ii-forest-ruby-classic', unlock: 'c4-doubbie-ii-forest-ruby' },
+  "c4-shirt-ii-forest-ruby": { name: "SHIRT® II", color: "FOREST™/RUBY™", tier: 'rare', pct: 3, tex: 'c4-shirt-ii-forest-ruby-classic', unlock: 'c4-shirt-ii-forest-ruby', hem: true },
+  "c4-croppie-ii-forest-ruby": { name: "CROPPIE® II", color: "FOREST™/RUBY™", tier: 'rare', pct: 3, tex: 'c4-croppie-ii-forest-ruby-classic', unlock: 'c4-croppie-ii-forest-ruby' },
+  "c4-goodie-ruby-albatross": { name: "GOODIE®", color: "RUBY™/ALBATROSS™", tier: 'rare', pct: 3, tex: 'c4-goodie-ruby-albatross-classic', unlock: 'c4-goodie-ruby-albatross' },
+  "c4-doubbie-ii-ruby-albatross": { name: "DOUBBIE® II", color: "RUBY™/ALBATROSS™", tier: 'rare', pct: 3, tex: 'c4-doubbie-ii-ruby-albatross-classic', unlock: 'c4-doubbie-ii-ruby-albatross' },
+  "c4-shirt-ii-ruby-albatross": { name: "SHIRT® II", color: "RUBY™/ALBATROSS™", tier: 'rare', pct: 3, tex: 'c4-shirt-ii-ruby-albatross-classic', unlock: 'c4-shirt-ii-ruby-albatross', hem: true },
+  "c4-croppie-ii-ruby-albatross": { name: "CROPPIE® II", color: "RUBY™/ALBATROSS™", tier: 'rare', pct: 3, tex: 'c4-croppie-ii-ruby-albatross-classic', unlock: 'c4-croppie-ii-ruby-albatross' },
+  "c4-rugby-electric-tangerine-good-blue": { name: "RUGBY®", color: "ELECTRIC TANGERINE™/GOOD® BLUE", tier: 'core', pct: 6.5, tex: 'c4-rugby-electric-tangerine-good-blue-classic', unlock: 'c4-rugby-electric-tangerine-good-blue' },
+  "c4-rugby-leather-after-hours": { name: "RUGBY®", color: "LEATHER™/AFTER HOURS™", tier: 'core', pct: 6.5, tex: 'c4-rugby-leather-after-hours-classic', unlock: 'c4-rugby-leather-after-hours' },
+  "c4-fleece-marshmallow-cocoa": { name: "FLEECE®", color: "MARSHMALLOW™/COCOA™", tier: 'core', pct: 6.5, tex: 'c4-fleece-marshmallow-cocoa-classic', unlock: 'c4-fleece-marshmallow-cocoa' },
+  "c4-grandpa-ecru-twill-good-blue": { name: "GRANDPA®", color: "ECRU TWILL™/GOOD® BLUE", tier: 'core', pct: 6.5, tex: 'c4-grandpa-ecru-twill-good-blue-classic', unlock: 'c4-grandpa-ecru-twill-good-blue' },
+  "c4-doubbie-merlot-rose-quartz": { name: "DOUBBIE® I", color: "MERLOT™/ROSE QUARTZ™", tier: 'core', pct: 6.5, tex: 'c4-doubbie-merlot-rose-quartz-classic', unlock: 'c4-doubbie-merlot-rose-quartz' },
+  "c4-jean-albatross": { name: "JEAN®", color: "ALBATROSS™", tier: 'core', pct: 6.5, tex: 'c4-jean-albatross', bottom: true, unlock: 'c4-jean-albatross' },
+  "c4-mosaic-springsteen-ruby": { name: "MOSAIC®", color: "SPRINGSTEEN™/RUBY™", tier: 'core', pct: 6.5, tex: 'c4-mosaic-springsteen-ruby', bottom: true, unlock: 'c4-mosaic-springsteen-ruby' },
+  "c4-kilt-albatross-cocoa": { name: "KILT®", color: "ALBATROSS™/COCOA™", tier: 'core', pct: 6.5, tex: 'c4-kilt-albatross-cocoa', bottom: true, unlock: 'c4-kilt-albatross-cocoa' },
+  "c4-cord-volt": { name: "CORD®", color: "VOLT™", tier: 'core', pct: 6.5, tex: 'c4-cord-volt', bottom: true, unlock: 'c4-cord-volt' },
+  "c4-cord-serenity": { name: "CORD®", color: "SERENITY™", tier: 'core', pct: 6.5, tex: 'c4-cord-serenity', bottom: true, unlock: 'c4-cord-serenity' },
+};
+const table4 = () => Object.entries(ITEMS4).map(([id, it]) => ({ id, ...it }));
+const ODDS4 = Object.entries(ITEMS4).map(([id, it]) => [id, it.pct]);
+const SOWWY_SET = { needAny: ['shirt-im-sowwy', 'shirt-ii-im-sowwy'], needAll: ['c4-shirt-ii-im-weewy-sowwy'], unlock: ['c4-doubbie-ii-sowwy-weewy', 'c4-doubbie-ii-weewy-sowwy'] };
+
+module.exports = { ITEMS, ODDS, GOLD_ODDS, PRICE, REFUND, table, ITEMS2, ODDS2, table2, ITEMS3, ODDS3, table3, OPEN4, ITEMS4, ODDS4, table4, SOWWY_SET };

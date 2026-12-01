@@ -68,9 +68,11 @@ const UNLOCKS = {
 // Plus anything the account owns a serialized copy of from the GOOD® CRATE.
 async function unlocksFor(user) {
   if (!user) return [];
-  const { ITEMS, ITEMS2, ITEMS3 } = require('./_crate');
+  const { ITEMS, ITEMS2, ITEMS3, ITEMS4, SOWWY_SET } = require('./_crate');
   const owned = (await redis('SMEMBERS', `user:${user.uid}:owned`)) || [];
-  const fromCrate = owned.flatMap((id) => (ITEMS[id] || ITEMS2[id] || ITEMS3[id] || {}).unlock).filter(Boolean);   // a chase set unlocks a list
+  const fromCrate = owned.flatMap((id) => (ITEMS[id] || ITEMS2[id] || ITEMS3[id] || ITEMS4[id] || {}).unlock).filter(Boolean);   // a chase set unlocks a list
+  // The SOWWY set: an I'M SOWWY SHIRT® (Nº001) + the IM WEEWY SOWWY SHIRT® II (Nº004) unlock both DOUBBIE® II SOWWY colourways.
+  if (SOWWY_SET.needAny.some((i) => owned.includes(i)) && SOWWY_SET.needAll.every((i) => owned.includes(i))) fromCrate.push(...SOWWY_SET.unlock);
   const house = owned.filter((id) => id.startsWith('hse-'));   // HOUSE® one-of-ones (api/_house.js)
   return [...new Set([...(UNLOCKS[sha(String(user.email).toLowerCase())] || []), ...fromCrate, ...house])];
 }
