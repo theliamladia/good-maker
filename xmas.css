@@ -24,6 +24,9 @@ a { color: inherit; }
 .xm-tag { font: 400 11.5px var(--mono); letter-spacing: .22em; opacity: .8; margin: 0 0 28px; }
 .xm-h { font: 500 clamp(36px, 6.2vw, 84px)/1.04 var(--sans); letter-spacing: -.035em; margin: 0; }
 .xm-lede { font: 300 clamp(16px, 1.6vw, 19px)/1.6 var(--sans); max-width: 30em; margin: 24px auto 0; opacity: .88; }
+.xm-logo { margin: 0; line-height: 0; }
+.xm-logo img { display: block; width: min(760px, 88vw); height: auto; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.xm-title .xm-logo img { width: min(620px, 82vw, 52vh * 1.79); }
 .xm-hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 140px 0 90px; }
 .xm-timer { margin-top: 64px; }
 .xm-timer .xm-tag { margin-bottom: 18px; }
