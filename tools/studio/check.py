@@ -13,7 +13,7 @@ from PIL import Image
 HAT = {'front': (40, 8, 8, 8), 'right': (32, 8, 8, 8), 'left': (48, 8, 8, 8), 'back': (56, 8, 8, 8)}
 BOTTOM = (48, 0, 8, 8)
 # Grading crosses only (10, 9, 8 and below). Checked unused by every piece, released and sealed, 2 Dec 2026.
-RESERVED = {(0xff, 0xce, 0x28): 'grade 10 (gold)', (0xfe, 0xfe, 0xff): 'grade 9 (white)', (0xcd, 0x7f, 0x32): 'grade 8 and below (bronze)'}
+RESERVED = {(0xff, 0xce, 0x28): 'grade 10 (PRESTIGE)', (0xfe, 0xfe, 0xff): 'grade 9 (STERLING)', (0xcd, 0x7f, 0x32): 'grade 8 and below (PATINA)'}
 def problems(path):
     im = Image.open(path).convert('RGBA'); px = im.load(); out = []
     on_head = sum(1 for (X, Y, W, H) in HAT.values() for x in range(X, X + W) for y in range(Y + 6, Y + H) if px[x, y][3])
