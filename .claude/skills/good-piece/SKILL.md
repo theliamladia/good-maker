@@ -113,7 +113,7 @@ hat layer (x 32–63, y 0–15) and confirm the hood is still there and in the n
 
 ## 6. Scripted checks
 ```bash
-$PY tools/studio/check.py $W/final/*.png        # open hoods/collars; short sleeves painting the palm
+$PY tools/studio/check.py $W/final/*.png        # open hoods/collars; short sleeves painting the palm; grading colours
 $PY tools/studio/scanbottoms.py                 # WAIST (template denim in the waistband), SEAM (legs' inner columns differ); --fix
 $PY tools/studio/scantops.py                    # tops still carrying the JEAN® blue waistband; --fix
 ```
@@ -228,6 +228,7 @@ when the owner says so.
 | Blue band at the waist; flicker between the legs | `scanbottoms.py --fix`, `scantops.py --fix`. No accents on inner leg columns. |
 | Open hood seen from below | Fill x 48–55, y 0–7 at ~0.85. `check.py` fails without it. |
 | Short sleeve colours the hand | Clear the arm's bottom face. `check.py` catches it. |
+| A piece uses a grading colour (#ffce28, #fefeff, #cd7f32) | Those three are reserved for the grading crosses. Shift the pixel one step. `check.py` catches it. |
 | `ModuleNotFoundError: PIL` | `/usr/bin/python3`, not `/usr/local/bin/python3`. |
 | Unreleased PNG on a page or in git | `tools/lock-seal.js`; draw to canvas. Renders too (`c4-look-*`). |
 | Colourway added as a new MAKER® card | Join the existing kind, `locked: true`, `drop: '<drop>'`. New kind only for a new silhouette/G. |
