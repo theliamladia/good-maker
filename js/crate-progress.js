@@ -17,7 +17,7 @@
 .gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(104px, 100%), 1fr)); gap: 14px; width: 100%; max-width: 900px; margin: 22px auto 0; text-align: center; }
 .gp-grid[hidden] { display: none; }
 .gp-card { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.62rem; letter-spacing: 0.12em; line-height: 1.3; text-transform: uppercase; }
-.gp-card canvas { width: 88px; height: 88px; image-rendering: pixelated; }
+.gp-card canvas { width: 88px; height: 88px; object-fit: contain; image-rendering: pixelated; }
 .gp-card small { opacity: .7; font-size: 0.56rem; }
 .gp-miss canvas { filter: grayscale(1); opacity: .28; }
 .gp-miss span, .gp-miss small { opacity: .45; }
