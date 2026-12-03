@@ -9,7 +9,7 @@
 //   POST /api/me { action: 'prefs', prefs }       -> MAKER® settings to start from (fit or none, body, MY SKIN, tone)
 //   POST /api/me { action: 'suggest', text }      -> the SUGGESTION BOX
 //   GET  /api/me?suggestions=1                    -> owner only: every suggestion, newest first
-//   POST /api/me { action: 'notify', drop, on }   -> NOTIFY ME on a RELEASES® UPCOMING drop (api/_notify.js); GET /api/me lists yours as notify
+//   POST /api/me { action: 'notify', drop, on }   -> NOTIFY ME on a DROPS® UPCOMING drop (api/_notify.js); GET /api/me lists yours as notify
 // Looks are recipes of catalogue ids (like the address bar), never pictures.
 const fs = require('fs');
 const path = require('path');
@@ -243,7 +243,7 @@ module.exports = async function handler(req, res) {
         try { const sg = JSON.parse(sugg[i]); if (sg.name === user.name) await redis('LSET', 'suggestions', i, JSON.stringify({ ...sg, name: 'DELETED' })); } catch {}
       }
       for (const d of ACH.DEFS) await redis('DEL', `user:${user.uid}:ach:${d.id}`);
-      await NOTIFY.purge(user.uid);   // NOTIFY ME on RELEASES®
+      await NOTIFY.purge(user.uid);   // NOTIFY ME on DROPS®
       // Their likes come off other people's fits (counts recomputed), then the lists go.
       for (const tag of (await redis('SMEMBERS', `liked:${user.uid}`)) || []) {
         const [owner, fit] = String(tag).split(':');

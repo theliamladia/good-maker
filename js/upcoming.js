@@ -1,4 +1,4 @@
-// UPCOMING on RELEASES®: the drops that have a date but aren't out yet, soonest first.
+// UPCOMING on DROPS®: the drops that have a date but aren't out yet, soonest first.
 // Read by the page (js/releases.js) and by the server (api/_notify.js), which only takes a
 // NOTIFY ME for an id on this list whose date hasn't passed. Empty = the strip stays hidden.
 // Only add a drop once the owner has named it and given it a date (previews stay unlisted).

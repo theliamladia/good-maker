@@ -1,4 +1,4 @@
-// NOTIFY ME on RELEASES® UPCOMING (not a route; used by api/me.js).
+// NOTIFY ME on DROPS® UPCOMING (not a route; used by api/me.js).
 // Keys: notify:<dropId> = set of uids who asked; user:<uid>:notify = set of dropIds they asked for
 // (so the page can show their state and DELETE ACCOUNT can take them all back out).
 // The drops themselves are the list in js/upcoming.js, shared with the page.

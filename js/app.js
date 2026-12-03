@@ -61,6 +61,14 @@
     deep: (k) => k.drop === 'deep',
     baby: (k) => k.line === 'baby',
   };
+  // A crate's or drop's filter also says which colourways belong to it (.has): under that filter a
+  // card shows and puts on one of them, and the colour row lists only them.
+  const kindOf = (c) => c.kind || {};
+  FILTERS.crate1.has = (c) => CRATE1.has(c.id) || CRATE1.has(kindOf(c).id);
+  FILTERS.crate2.has = (c) => kindOf(c).drop === 'crate2' && !String(c.id).startsWith('c4-');
+  FILTERS.crate3.has = (c) => kindOf(c).drop === 'crate3' && !String(c.id).startsWith('c4-');
+  FILTERS.crate4.has = (c) => String(c.id).startsWith('c4-');
+  FILTERS.deep.has = (c) => kindOf(c).drop === 'deep';
   // The names on the filter row (js/maker-ui.js); drops that arrive later add theirs (addDrop).
   const FILTER_NAMES = { all: 'ALL', basics: 'THE BASICS', fall: 'FALL®', current: 'THIS SEASON', crate4: 'CRATE Nº004', crate3: 'CRATE Nº003', crate2: 'CRATE Nº002', crate1: 'CRATE Nº001', deep: 'DEEP END®', baby: 'BABY®' };
   const filtersChanged = () => document.dispatchEvent(new CustomEvent('good:filters'));
@@ -86,8 +94,15 @@
   const lineShirts = () => listed(SHIRTS);
   // Under a drop's filter (addDrop) a card shows and puts on that drop's colourway of the piece
   // (FRIDAY PROGRAMME®'s JEAN® is OLIVE™ or KHAKI™, not SPRINGSTEEN™); elsewhere, the colour last picked.
-  const dropIds = () => (FILTERS[state.filter] || {}).ids;
-  const shownOf = (k) => { const ids = dropIds(); return !ids || ids.has(k.current.id) ? k.current : k.colors.find((c) => ids.has(c.id)) || k.current; };
+  const inFilter = () => (FILTERS[state.filter] || {}).has;
+  // Under such a filter: the colour last picked if it belongs, else the first of the filter's you
+  // own, else its first (never a colourway from outside the filter).
+  const shownOf = (k) => {
+    const has = inFilter();
+    if (!has || has(k.current)) return k.current;
+    const mine = k.colors.filter(has);
+    return mine.find((c) => !isLocked(c)) || mine[0] || k.current;
+  };
 
   // The look a newcomer lands on is free to download: the house default top (its first colour you
   // don't need to unlock) and its own pants pairing, or else the first free basic pants.
@@ -444,7 +459,7 @@
   async function drawOutfits() {
     const id = ++drawId;
     // Cover art: a kind's GOOD® BLUE colourway if it has one, else its current colour.
-    const ids = dropIds(), cover = (k) => (ids ? shownOf(k) : k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '')) || k.current);
+    const ids = inFilter(), cover = (k) => (ids ? shownOf(k) : k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '')) || k.current);
     const shirts = lineShirts();
     const thumbs = await Promise.all(shirts.map((k) => {
       const o = cover(k);
@@ -628,10 +643,13 @@
   function drawColors(el, selected, onPick) {
     // One row: a dot per colour (in catalogue order), then the picked colourway's
     // name. A kind with one colour shows just its name (nothing to choose).
-    const colors = selected.kind.colors;
+    // Under a crate's or drop's filter, only its colourways (the shoe row isn't filtered).
+    const has = el.id === 'shoeColors' ? null : inFilter();
+    const all = selected.kind.colors, inF = has ? all.filter(has) : all;
+    const colors = inF.length ? inF : all;
     el.hidden = false;
-    if (el._kind !== selected.kind || el._n !== colors.length) {   // (a colourway can join a kind later: addDrop)
-      el._kind = selected.kind; el._n = colors.length;
+    if (el._kind !== selected.kind || el._n !== colors.length || el._f !== state.filter) {   // (a colourway can join a kind later: addDrop)
+      el._kind = selected.kind; el._n = colors.length; el._f = state.filter;
       const dots = document.createElement('div');
       dots.className = 'sw-dots';
       dots.hidden = colors.length < 2;
@@ -1490,7 +1508,7 @@
     SHIRTS.push(...join(SHIRTS, T)); PANTS.push(...join(PANTS, P)); ACCS.push(...join(ACCS, A));
     const ids = new Set([...T, ...P, ...A].flatMap((k) => k.colors.map((c) => c.id)));
     FILTERS[filter] = (k) => k.colors.some((c) => ids.has(c.id));
-    FILTERS[filter].ids = ids;   // (shownOf: the card shows this drop's colourway)
+    FILTERS[filter].has = (c) => ids.has(c.id);   // (shownOf and the colour row: this drop's colourways)
     FILTER_NAMES[filter] = label;
     sortLists();
     filtersChanged();

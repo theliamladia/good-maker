@@ -1,4 +1,4 @@
-// RELEASES® UPCOMING: the drops in js/upcoming.js that have a date, soonest first, each with
+// DROPS® UPCOMING: the drops in js/upcoming.js that have a date, soonest first, each with
 // NOTIFY ME for signed-in players (POST /api/me { action: 'notify' }). Once a drop's date has
 // passed the button reads AVAILABLE and links to it. Nothing on the list: the strip stays hidden.
 (() => {
