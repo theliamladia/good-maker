@@ -125,7 +125,7 @@ ${masthead('<a href="/study">← STUDY®</a>')}
 </main>
 <footer class="st-foot">© 2026 GOOD®. All rights reserved. <a href="/study">More from STUDY®</a> · <a href="/privacy">Privacy</a></footer>
 <script src="/js/study-comments.js"></script>
-<script src="/js/nav.js?v=8"></script>
+<script src="/js/nav.js?v=9"></script>
 </body>
 </html>
 `;
@@ -158,7 +158,7 @@ ${masthead('<a href="/">← BACK</a>')}
   ${items}
 </main>
 <footer class="st-foot">© 2026 GOOD®. All rights reserved. <a href="/privacy">Privacy</a></footer>
-<script src="/js/nav.js?v=8"></script>
+<script src="/js/nav.js?v=9"></script>
 </body>
 </html>
 `;

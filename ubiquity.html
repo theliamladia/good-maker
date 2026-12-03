@@ -3,43 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UBIQUITY · GOOD®</title>
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0000ff">
+  <title>UBIQUITY® · GOOD®</title>
+  <meta name="description" content="UBIQUITY®: GOOD® grading. Send a crate piece to the atelier and it comes back graded 1 to 10, slabbed, with a cross at the hem in the colour of its grade.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://good.leems.me/ubiquity">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-  <meta name="description" content="UBIQUITY: a locked GOOD® page.">
-  <link rel="canonical" href="https://good.leems.me/ubiquity">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:site_name" content="GOOD®">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://good.leems.me/ubiquity">
-  <meta property="og:title" content="UBIQUITY · GOOD®">
-  <meta property="og:description" content="UBIQUITY: a locked GOOD® page.">
+  <meta property="og:title" content="UBIQUITY® · GOOD®">
+  <meta property="og:description" content="GOOD® grading. Every crate piece, graded 1 to 10, for life.">
   <meta property="og:image" content="https://good.leems.me/assets/og-site.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Seven Minecraft players posing in GOOD® outfits and jeans.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="UBIQUITY · GOOD®">
-  <meta name="twitter:description" content="UBIQUITY: a locked GOOD® page.">
+  <meta name="twitter:title" content="UBIQUITY® · GOOD®">
+  <meta name="twitter:description" content="GOOD® grading. Every crate piece, graded 1 to 10, for life.">
   <meta name="twitter:image" content="https://good.leems.me/assets/og-site.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
   <link rel="stylesheet" href="style.css?v=22">
-  <link rel="stylesheet" href="ubiquity.css?v=1">
+  <link rel="stylesheet" href="white.css?v=3">
+  <link rel="stylesheet" href="ubiquity.css?v=3">
 </head>
-<body class="ub-page">
+<body class="w-page">
 
 <header class="site-header">
   <a class="wordmark" href="./">GOOD®</a>
   <nav class="site-nav" aria-label="Main">
     <a class="nav-link mono" href="./">MAKER®</a>
-    <a class="nav-link mono" href="releases">RELEASES®</a>
+    <a class="nav-link mono" href="releases">DROPS®</a>
     <a class="nav-link mono" href="crates">CRATES®</a>
     <a class="nav-link mono" href="market">MARKET®</a>
+    <a class="nav-link mono" href="ubiquity" aria-current="page">UBIQUITY®</a>
     <a class="nav-link mono" href="casino">CASINO®</a>
     <a class="nav-link mono" href="members">MEMBERS®</a>
     <a class="nav-link nav-sec mono" href="colors">COLORS®</a>
@@ -50,105 +51,91 @@
 </header>
 
 <main class="ub-main">
-  <!-- Locked: nothing of the project is in this page; it arrives from /api/ubiquity after the password. -->
-  <form class="ub-lock" id="lock" autocomplete="off">
-    <p class="ub-tag mono">UBIQUITY</p>
-    <h1 class="ub-title">Locked.</h1>
-    <label class="ub-field">
-      <span class="mono">PASSWORD</span>
-      <input type="password" id="pw" autocomplete="off" spellcheck="false" autocapitalize="characters" required>
-    </label>
-    <button type="submit" class="ub-go mono" id="go">OPEN</button>
-    <p class="ub-msg mono" id="msg" aria-live="polite"></p>
-  </form>
-  <article class="ub-doc" id="doc" hidden></article>
+  <section class="ub-hero">
+    <p class="ub-tag">GOOD® GRADING</p>
+    <h1 class="ub-title">UBIQUITY<span>®</span></h1>
+    <p class="ub-lede">Two people walk in wearing the same GOODIE®. Only one of them sent theirs to the atelier first. UBIQUITY® grades every crate piece from 1 to 10, and the grade stays with it for life.</p>
+    <span class="ub-soon">COMING SOON</span>
+    <dl class="ub-stats">
+      <div><dt>TO GRADE</dt><dd>10 COINS</dd></div>
+      <div><dt>AT THE ATELIER</dt><dd>24 HOURS</dd></div>
+      <div><dt>GRADES</dt><dd>1–10</dd></div>
+      <div><dt>RANKS</dt><dd>3</dd></div>
+    </dl>
+  </section>
+
+  <section class="ub-block" aria-labelledby="ranksT">
+    <header class="ub-head"><h2 id="ranksT">01 · THE RANKS</h2><span>EVERY GRADE, SLABBED</span></header>
+    <p class="ub-say">Every graded piece comes back in a clear case with its grade on the label.</p>
+    <div class="ub-slabs">
+      <div>
+        <div class="ub-slab prestige">
+          <div class="ub-lab"><b>GOODIE®</b><small>GOOD® BLUE · Nº 014</small><span class="n"><big style="color:#ffce28">10</big><em><i class="ub-x p"></i>PRESTIGE™</em></span></div>
+          <div class="ub-win"><img src="assets/ubiquity/goodie-prestige.webp" width="580" height="441" alt="The GOODIE® in GOOD® BLUE with a gold cross at the hem." draggable="false"></div>
+          <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00142</span></div>
+        </div>
+        <div class="ub-rank"><h3><i class="ub-x p"></i>PRESTIGE™</h3><span class="m">GRADE 10</span><p>The top grade. A gold cross, a gold 10 and a gold edge on the case.</p></div>
+      </div>
+      <div>
+        <div class="ub-slab">
+          <div class="ub-lab"><b>GOODIE®</b><small>SKY/COTTON · Nº 077</small><span class="n"><big>9</big><em><i class="ub-x s"></i>STERLING™</em></span></div>
+          <div class="ub-win"><img src="assets/ubiquity/goodie-sterling.webp" width="580" height="441" alt="The GOODIE® in SKY and COTTON with a white cross at the hem." draggable="false"></div>
+          <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00187</span></div>
+        </div>
+        <div class="ub-rank"><h3><i class="ub-x s"></i>STERLING™</h3><span class="m">GRADE 9</span><p>One step under the top. A white cross.</p></div>
+      </div>
+      <div>
+        <div class="ub-slab">
+          <div class="ub-lab"><b>DOUBBIE® I</b><small>COTTON/MAUVE · Nº 203</small><span class="n"><big>7</big><em><i class="ub-x b"></i>PATINA™</em></span></div>
+          <div class="ub-win"><img src="assets/ubiquity/doubbie-patina.webp" width="580" height="441" alt="The DOUBBIE® I in COTTON and MAUVE with a bronze cross at the hem." draggable="false"></div>
+          <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00203</span></div>
+        </div>
+        <div class="ub-rank"><h3><i class="ub-x b"></i>PATINA™</h3><span class="m">GRADE 8 AND BELOW</span><p>Every other grade. A bronze cross.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ub-block" aria-labelledby="pieceT">
+    <header class="ub-head"><h2 id="pieceT">02 · ON THE PIECE</h2><span>THE CROSS</span></header>
+    <p class="ub-say">A small cross on the piece, in the colour of its grade. No GOOD® piece uses these three colours, so the cross is never part of the design.</p>
+    <div class="ub-where">
+      <figure><div class="pc"><img src="assets/ubiquity/goodie-prestige.webp" width="580" height="441" alt="A GOODIE® with the cross at the front hem, on the left." draggable="false"></div>
+        <figcaption><b>TOPS</b><span>At the front hem, on the left.</span></figcaption></figure>
+      <figure><div class="pc"><img src="assets/ubiquity/croppie-sterling.webp" width="580" height="244" alt="A CROPPIE® with a shorter cross on the last row of the hem." draggable="false"></div>
+        <figcaption><b>CROPS</b><span>A shorter cross, on the last row of the hem.</span></figcaption></figure>
+      <figure><div class="pc"><img src="assets/ubiquity/jean-prestige.webp" width="290" height="482" alt="A JEAN® with the cross just under the belt line on the right leg." draggable="false"></div>
+        <figcaption><b>TROUSERS</b><span>Just under the belt line, on the outside of the right leg.</span></figcaption></figure>
+    </div>
+    <p class="ub-also">The SCARF® and the EYE MASK take the shorter cross at the front, on the left. The TRAVEL PILLOW wears it on the side.</p>
+  </section>
+
+  <section class="ub-block" aria-labelledby="gradeT">
+    <header class="ub-head"><h2 id="gradeT">03 · HOW TO GRADE</h2><span>10 GOOD® COINS · 24 HOURS</span></header>
+    <ol class="ub-steps">
+      <li><h3>Pull a piece</h3><p>Open a GOOD® CRATE. Only crate pieces can be graded.</p></li>
+      <li><h3>Send it in</h3><p>On your profile, open GRADING and pick the piece. It costs 10 GOOD® COINS.</p></li>
+      <li><h3>Give it a day</h3><p>It spends 24 hours at the atelier and comes back slabbed. The grade is final.</p></li>
+    </ol>
+  </section>
+
+  <section class="ub-block" aria-labelledby="wearT">
+    <header class="ub-head"><h2 id="wearT">04 · WEAR IT</h2><span>IN MAKER®</span></header>
+    <ol class="ub-steps">
+      <li><h3>Find it</h3><p>Open MAKER® and pick the piece. Your graded copy shows its grade on the card.</p></li>
+      <li><h3>Put it on</h3><p>Choose the graded copy and the cross appears on your model.</p></li>
+      <li><h3>Take it in game</h3><p>Download the skin. The cross goes with you into Minecraft.</p></li>
+    </ol>
+    <p class="ub-proof">Anyone can paint a cross. The slab on your profile is the proof.</p>
+  </section>
+
+  <section class="ub-cta">
+    <p class="ub-tag">UBIQUITY®</p>
+    <h2>Start with a crate.</h2>
+    <a class="ub-go" href="crates">OPEN A CRATE →</a><a class="ub-go" href="./">GO TO MAKER® →</a>
+  </section>
 </main>
 
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
-
-<script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  let pw = '';
-  const call = async (extra) => {
-    const r = await fetch('/api/ubiquity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, ...extra }) });
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  };
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const blob = (f) => URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0))], { type: f.type }));
-
-  $('lock').onsubmit = async (e) => {
-    e.preventDefault();
-    pw = $('pw').value.trim();
-    $('go').disabled = true; $('msg').textContent = 'CHECKING…';
-    let m;
-    try { m = await call({}); } catch { $('msg').textContent = 'NOPE.'; $('go').disabled = false; pw = ''; return; }
-    $('lock').hidden = true;
-    render(m);
-  };
-
-  function render({ content, files }) {
-    const byName = Object.fromEntries(files.map((f) => [f.name, f]));
-    const projects = content.projects || [content];
-    const doc = $('doc');
-    doc.hidden = false;
-    // Project files: one tab each; a project's images load the first time it opens.
-    const tabs = el('nav', 'ub-tabs mono'); tabs.setAttribute('aria-label', 'Project files');
-    const panes = projects.map((pr) => {
-      const pane = el('div', 'ub-proj'); pane.hidden = true; pane.filled = false;
-      const tab = el('button', 'ub-tab', pr.title); tab.type = 'button';
-      tab.onclick = () => show(pane);
-      pane.tab = tab; pane.pr = pr; tabs.append(tab); doc.append(pane);
-      return pane;
-    });
-    if (projects.length > 1) doc.prepend(tabs);
-    function show(pane) {
-      for (const p of panes) { p.hidden = p !== pane; p.tab.setAttribute('aria-current', p === pane ? 'page' : 'false'); }
-      if (!pane.filled) { pane.filled = true; fill(pane, pane.pr); }
-      try { localStorage.setItem('ub:proj', pane.pr.id || pane.pr.title); } catch { /* fine */ }
-    }
-    let last = null; try { last = localStorage.getItem('ub:proj'); } catch { /* fine */ }
-    show(panes.find((p) => (p.pr.id || p.pr.title) === last) || panes[0]);
-
-    function fill(pane, pr) {
-      pane.append(el('p', 'ub-tag mono', pr.kicker), el('h1', 'ub-title', pr.title), el('p', 'ub-date mono', `UPDATED ${pr.updated}`));
-      for (const s of pr.sections) {
-        const sec = el('section', 'ub-sec');
-        sec.append(el('h2', null, s.h));
-        for (const p of s.p || []) sec.append(el('p', 'ub-p', p));
-        if (s.list) { const ul = el('ul', 'ub-list'); s.list.forEach((t) => ul.append(el('li', null, t))); sec.append(ul); }
-        for (const name of s.img || []) {
-          const fig = el('figure', 'ub-fig'); const img = el('img'); img.alt = name; img.draggable = false;
-          fig.append(img, el('figcaption', 'mono', name)); sec.append(fig);
-          load(byName[name], (u) => { img.src = u; });
-        }
-        if (s.files) {
-          const row = el('div', 'ub-tex');
-          for (const name of s.files) {
-            const box = el('figure', 'ub-texbox'); const img = el('img'); img.alt = name; box.append(img, el('figcaption', 'mono', name)); row.append(box);
-            load(byName[name], (u) => { img.src = u; });
-          }
-          sec.append(row);
-        }
-        for (const name of s.code || []) {
-          const d = el('details', 'ub-code'); d.append(el('summary', 'mono', name)); const pre = el('pre'); d.append(pre); sec.append(d);
-          d.addEventListener('toggle', () => { if (d.open && !pre.textContent) load(byName[name], null, (t) => { pre.textContent = t; }); }, { once: false });
-        }
-        pane.append(sec);
-      }
-    }
-  }
-  async function load(f, onUrl, onText) {
-    if (!f) return;
-    try {
-      const r = await call({ file: f.id });
-      if (onText) onText(new TextDecoder().decode(Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))));
-      else onUrl(blob(r));
-    } catch { /* leave it empty */ }
-  }
-})();
-</script>
-<script src="js/nav.js?v=8"></script>
+<script src="js/nav.js?v=9"></script>
 </body>
 </html>

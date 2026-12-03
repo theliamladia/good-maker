@@ -29,13 +29,14 @@
   matchMedia('(min-width: 701px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 
-// On white pages (body.w-page): four places in the header (MAKER®, CRATES®, MARKET®, RELEASES®), the
-// rest under MORE ▾. The phone menu still lists every link (the originals stay in the nav).
+// On white pages (body.w-page): MAKER®, DROPS® (with CRATES® and MARKET® under it, below) and
+// UBIQUITY® in the header, the rest under MORE ▾. The phone menu still lists every link (the
+// originals stay in the nav).
 (() => {
   const nav = document.querySelector('.w-page .site-nav');
   if (!nav) return;
   const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
-  const PRIMARY = ['maker', 'crates', 'market', 'releases'];
+  const PRIMARY = ['maker', 'releases', 'crates', 'market', 'ubiquity'];
   const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
   const acct = nav.querySelector('[data-acct]');
   let at = nav.firstChild;
@@ -64,6 +65,60 @@
     const items = [...menu.querySelectorAll('a')], i = items.indexOf(document.activeElement);
     e.preventDefault(); set(true);
     items[e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length : i) - 1].focus();
+  });
+})();
+
+// DROPS® (it goes to /releases) holds CRATES® and MARKET®: point at it, tab into it, or tap it once
+// on a touch screen, and the two open under it. Desktop only: the phone menu keeps every link flat
+// (the originals stay in the nav and only hide above 700px).
+(() => {
+  const nav = document.querySelector('.site-nav');
+  if (!nav) return;
+  const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
+  const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
+  const drops = links.find((l) => key(l) === 'releases');
+  const subs = links.filter((l) => key(l) === 'crates' || key(l) === 'market');
+  if (!drops || !subs.length) return;
+  const white = !!document.querySelector('.w-page');
+  const bg = (() => { for (let e = nav; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; } return '#0000ff'; })();
+  const css = document.createElement('style');
+  css.textContent = `.nav-drop { position: relative; display: flex; align-items: center; }
+    .nav-drop > .nav-link { white-space: nowrap; }
+    .nav-drop-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); min-width: 190px; display: none; flex-direction: column; z-index: 1000; }
+    .nav-drop-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+    .nav-drop:hover .nav-drop-menu, .nav-drop:focus-within .nav-drop-menu, .nav-drop.open .nav-drop-menu { display: flex; }
+    .nav-drop.shut .nav-drop-menu { display: none; }
+    ${white ? '.w-page .nav-drop-menu.nav-more-menu { right: auto; top: calc(100% - 2px); }'
+      : `.nav-drop-menu { padding: 8px 0; margin-top: 6px; background: ${bg}; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 18px 44px rgba(0,0,40,.3); }
+    .site-nav .nav-drop-menu a.nav-link { padding: 10px 18px; white-space: nowrap; }
+    .site-nav .nav-drop-menu a.nav-link[aria-current="page"] { border-bottom-color: transparent; text-decoration: underline; text-underline-offset: 4px; }`}
+    @media (min-width: 701px) { .site-nav .nav-grouped { display: none !important; } }
+    @media (max-width: 700px) { .nav-drop { display: none !important; } }`;
+  document.head.append(css);
+  const wrap = document.createElement('div'); wrap.className = 'nav-drop';
+  const top = drops.cloneNode(true); top.setAttribute('aria-haspopup', 'true'); top.setAttribute('aria-expanded', 'false');
+  const here = [drops, ...subs].some((l) => l.hasAttribute('aria-current'));
+  if (here) top.setAttribute('aria-current', 'page'); else top.removeAttribute('aria-current');
+  const menu = document.createElement('div'); menu.className = 'nav-drop-menu' + (white ? ' nav-more-menu' : '');
+  for (const l of subs) {
+    const c = white ? document.createElement('a') : l.cloneNode(true);
+    if (white) { c.href = l.getAttribute('href'); c.textContent = l.textContent; if (l.hasAttribute('aria-current')) c.setAttribute('aria-current', 'page'); }
+    menu.append(c);
+  }
+  wrap.append(top, menu);
+  nav.insertBefore(wrap, drops);
+  [drops, ...subs].forEach((l) => l.classList.add('nav-grouped'));
+  const set = (o) => { wrap.classList.toggle('open', o); top.setAttribute('aria-expanded', String(o)); };
+  wrap.addEventListener('mouseenter', () => { wrap.classList.remove('shut'); top.setAttribute('aria-expanded', 'true'); });
+  wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) { wrap.classList.remove('shut'); set(false); } });
+  wrap.addEventListener('mouseleave', () => set(false));
+  // A touch screen has no hover: the first tap opens the two, the second goes to DROPS®.
+  top.addEventListener('click', (e) => { if (matchMedia('(hover: none)').matches && !wrap.classList.contains('open')) { e.preventDefault(); set(true); } });
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) set(false); });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { set(false); wrap.classList.add('shut'); top.focus(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); wrap.classList.remove('shut'); set(true); const a = [...menu.querySelectorAll('a')]; (a[a.indexOf(document.activeElement) + 1] || a[0]).focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); const a = [...menu.querySelectorAll('a')], i = a.indexOf(document.activeElement); (i > 0 ? a[i - 1] : top).focus(); }
   });
 })();
 
