@@ -1,7 +1,9 @@
 /* UBIQUITY®: GOOD® grading. A white page (white.css) in the GOOD® type; the slabs are clear cases. */
 .ub-main { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
 .ub-tag { font-family: var(--font-mono); font-size: var(--label-size); font-weight: 700; letter-spacing: var(--label-track); text-transform: uppercase; margin: 0 0 18px; color: var(--accent); }
-.ub-hero { padding: clamp(72px, 14vh, 150px) 0 clamp(70px, 12vh, 130px); }
+.ub-hero { padding: clamp(56px, 10vh, 110px) 0 clamp(70px, 12vh, 130px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+.ub-hero-fig { margin: 0; display: flex; justify-content: center; }
+.ub-hero-fig img { width: 100%; max-width: 420px; height: auto; filter: drop-shadow(0 30px 26px rgba(0, 0, 0, 0.12)); }
 .ub-title { font-weight: var(--w-head); font-size: clamp(3.2rem, 9vw, 7rem); letter-spacing: -0.05em; line-height: 0.95; margin: 0 0 34px; }
 .ub-title span { font-weight: 400; font-size: 0.42em; vertical-align: 0.95em; letter-spacing: 0; }
 .ub-lede { font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 300; line-height: 1.6; max-width: 34em; margin: 0; }
@@ -75,6 +77,9 @@ a.ub-go + a.ub-go:hover, a.ub-go + a.ub-go:focus-visible { background: var(--acc
 img { -webkit-user-drag: none; user-select: none; }
 
 @media (max-width: 860px) {
+  .ub-hero { grid-template-columns: minmax(0, 1fr); }
+  .ub-hero-fig { order: -1; }
+  .ub-hero-fig img { max-width: 260px; }
   .ub-slabs, .ub-where, .ub-steps { grid-template-columns: minmax(0, 1fr); }
   .ub-slab { max-width: 300px; }
   .ub-where .pc { height: 200px; }
