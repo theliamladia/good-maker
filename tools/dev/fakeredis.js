@@ -16,6 +16,7 @@ const C={
  LRANGE:([k,a,b])=>{const l=get(k,[]);b=+b<0?l.length+ +b:+b;return l.slice(+a,b+1);},
  LLEN:([k])=>get(k,[]).length,
  LSET:([k,i,v])=>{get(k,[])[+i]=String(v);return 'OK';},
+ LINDEX:([k,i])=>{const l=get(k,[]);const j=+i<0?l.length+(+i):+i;return l[j]===undefined?null:l[j];},
  SCAN:([,...o])=>{const i=o.findIndex((x)=>String(x).toUpperCase()==='MATCH');const pat=i>=0?String(o[i+1]):'*';
   const re=new RegExp('^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
   return ['0',[...kv.keys()].filter((k)=>re.test(k))];},

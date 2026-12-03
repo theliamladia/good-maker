@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UBIQUITY® · GOOD®</title>
   <meta name="description" content="UBIQUITY®: GOOD® grading. Send a crate piece to the atelier and it comes back graded 1 to 10, slabbed, with a cross at the hem in the colour of its grade.">
-  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://good.leems.me/ubiquity">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -28,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <link rel="stylesheet" href="white.css?v=3">
-  <link rel="stylesheet" href="ubiquity.css?v=4">
+  <link rel="stylesheet" href="ubiquity.css?v=9">
 </head>
 <body class="w-page">
 
@@ -53,12 +52,28 @@
 <main class="ub-main">
   <section class="ub-hero">
     <div class="ub-hero-text">
-    <p class="ub-tag">GOOD® GRADING</p>
-    <h1 class="ub-title">UBIQUITY<span>®</span></h1>
-    <p class="ub-lede">Two people walk in wearing the same GOODIE®. Only one of them sent theirs to the atelier first. UBIQUITY® grades every crate piece from 1 to 10, and the grade stays with it for life.</p>
-    <span class="ub-soon">COMING SOON</span>
+      <p class="ub-tag">GOOD® GRADING</p>
+      <h1 class="ub-title">UBIQUITY<span>®</span></h1>
+      <p class="ub-lede">Every crate piece, graded 1 to 10 and slabbed for life.</p>
+      <div class="ub-hero-go"><a class="ub-go" href="account" data-grade-link>GRADE A PIECE →</a><a class="ub-go" href="#ranksT">HOW IT WORKS ↓</a></div>
     </div>
-    <figure class="ub-hero-fig"><img src="assets/ubiquity/hero-900.webp" srcset="assets/ubiquity/hero-900.webp 900w, assets/ubiquity/hero-1400.webp 1400w" sizes="(max-width: 860px) 70vw, 420px" alt="A player in the GOODIE® in GOOD® BLUE, graded PRESTIGE™ with a gold cross at the hem, and the JEAN®." draggable="false"></figure>
+    <div class="ub-fan" aria-label="Three graded slabs: a GOODIE® graded 10 PRESTIGE™, a GOODIE® graded 9 STERLING™ and a DOUBBIE® I graded 7 PATINA™.">
+      <div class="ub-slab side left">
+        <div class="ub-lab"><b>GOODIE®</b><small>SKY/COTTON · Nº 077</small><span class="n"><big>9</big><em><i class="ub-x s"></i>STERLING™</em></span></div>
+        <div class="ub-win"><img src="assets/ubiquity/goodie-sterling.webp" width="580" height="441" alt="" draggable="false"></div>
+        <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00187</span></div>
+      </div>
+      <div class="ub-slab front prestige">
+        <div class="ub-lab"><b>GOODIE®</b><small>GOOD® BLUE · Nº 014</small><span class="n"><big style="color:#ffce28">10</big><em><i class="ub-x p"></i>PRESTIGE™</em></span></div>
+        <div class="ub-win"><img src="assets/ubiquity/goodie-prestige.webp" width="580" height="441" alt="" draggable="false"></div>
+        <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00142</span></div>
+      </div>
+      <div class="ub-slab side right">
+        <div class="ub-lab"><b>DOUBBIE® I</b><small>COTTON/MAUVE · Nº 203</small><span class="n"><big>7</big><em><i class="ub-x b"></i>PATINA™</em></span></div>
+        <div class="ub-win"><img src="assets/ubiquity/doubbie-patina.webp" width="580" height="441" alt="" draggable="false"></div>
+        <div class="ub-ft"><span>CERTIFIED GOOD® GRADED</span><span>#G-00203</span></div>
+      </div>
+    </div>
   </section>
 
   <section class="ub-block" aria-labelledby="ranksT">
@@ -98,7 +113,7 @@
     <div class="ub-where">
       <figure><div class="pc"><img src="assets/ubiquity/goodie-prestige.webp" width="580" height="441" alt="A GOODIE® with the cross at the front hem, on the left." draggable="false"></div>
         <figcaption><b>TOPS</b><span>At the front hem, on the left.</span></figcaption></figure>
-      <figure><div class="pc"><img src="assets/ubiquity/croppie-sterling.webp" width="580" height="244" alt="A CROPPIE® with a shorter cross on the last row of the hem." draggable="false"></div>
+      <figure><div class="pc"><img src="assets/ubiquity/croppie-prestige.webp" width="580" height="244" alt="A CROPPIE® with a shorter cross on the last row of the hem." draggable="false"></div>
         <figcaption><b>CROPS</b><span>A shorter cross, on the last row of the hem.</span></figcaption></figure>
       <figure><div class="pc"><img src="assets/ubiquity/jean-prestige.webp" width="290" height="482" alt="A JEAN® with the cross just under the belt line on the right leg." draggable="false"></div>
         <figcaption><b>TROUSERS</b><span>Under the belt line, on the outside of the right leg.</span></figcaption></figure>
@@ -117,20 +132,59 @@
   <section class="ub-block" aria-labelledby="wearT">
     <header class="ub-head"><h2 id="wearT">04 · WEAR IT</h2><span>IN MAKER®</span></header>
     <ol class="ub-steps">
-      <li><h3>Find it</h3><p>Open MAKER® and pick the piece. Your graded copy shows its grade on the card.</p></li>
-      <li><h3>Put it on</h3><p>Choose the graded copy and the cross appears on your model.</p></li>
+      <li><h3>Find it</h3><p>Open MAKER® and pick the piece. Under its colours, your graded copies are listed with their grade.</p></li>
+      <li><h3>Put it on</h3><p>Your best copy goes on by itself, cross and all. Pick another copy, or UNGRADED, any time.</p></li>
       <li><h3>Take it in game</h3><p>Download the skin. The cross goes with you into Minecraft.</p></li>
     </ol>
   </section>
 
+  <section class="ub-block" aria-labelledby="whyT">
+    <header class="ub-head"><h2 id="whyT">05 · WHY GRADE?</h2><span>ONE OF MANY, OR ONE OF A FEW</span></header>
+    <ul class="ub-why">
+      <li><h3>Seen in game</h3><p>The cross is on your skin, so everyone you pass knows which copy you have.</p></li>
+      <li><h3>Duplicates count</h3><p>Every copy can be graded. A second pull is another shot at a 10.</p></li>
+      <li><h3>Kept on MARKET®</h3><p>A graded copy keeps its grade when it sells. A 10 is rare and priced like it.</p></li>
+    </ul>
+  </section>
+
+  <section class="ub-block" aria-labelledby="faqT">
+    <header class="ub-head"><h2 id="faqT">06 · QUESTIONS</h2><span>UBIQUITY®</span></header>
+    <div class="ub-faq">
+      <details><summary>Are grades reversible?</summary><p>No. A grade is final and stays with that copy for life.</p></details>
+      <details><summary>Can I sell graded slabs on MARKET®?</summary><p>Yes, and the grade goes with it. Once it sells it's the buyer's to wear, and you can't equip it any more.</p></details>
+      <details><summary>What are the percentages?</summary>
+        <table class="ub-odds"><thead><tr><th scope="col">RANK</th><th scope="col">GRADE</th><th scope="col">CHANCE</th></tr></thead><tbody>
+          <tr><td><i class="ub-x p"></i>PRESTIGE™</td><td>10</td><td>2%</td></tr>
+          <tr><td><i class="ub-x s"></i>STERLING™</td><td>9</td><td>10%</td></tr>
+          <tr><td><i class="ub-x b"></i>PATINA™</td><td>8</td><td>28%</td></tr>
+          <tr><td></td><td>7</td><td>25%</td></tr>
+          <tr><td></td><td>6</td><td>17%</td></tr>
+          <tr><td></td><td>5</td><td>10%</td></tr>
+          <tr><td></td><td>4</td><td>5%</td></tr>
+          <tr><td></td><td>3</td><td>2%</td></tr>
+          <tr><td></td><td>2</td><td>0.7%</td></tr>
+          <tr><td></td><td>1</td><td>0.3%</td></tr>
+        </tbody></table>
+        <p>Every grade is rolled on our side when the piece is sent, never on your screen.</p></details>
+      <details><summary>Where do I grade?</summary><p>On your profile, under GRADING. Pick a crate piece, press SEND IT IN and confirm. <a class="foot-link" href="account" data-grade-link>Go to your profile →</a></p></details>
+    </div>
+  </section>
+
   <section class="ub-cta">
     <p class="ub-tag">UBIQUITY®</p>
-    <h2>Start with a crate.</h2>
-    <a class="ub-go" href="crates">OPEN A CRATE →</a><a class="ub-go" href="./">GO TO MAKER® →</a>
+    <h2>Send one in.</h2>
+    <a class="ub-go" href="account" data-grade-link>GRADE A PIECE →</a><a class="ub-go" href="crates">OPEN A CRATE →</a>
   </section>
 </main>
 
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
+<script>
+// GRADE A PIECE: your own profile's GRADING section once we know who you are (else sign in).
+(window.__goodMe ||= fetch('/api/me').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null }))).then((j) => {
+  const slug = j && j.user && j.user.profile;
+  if (slug) document.querySelectorAll('[data-grade-link]').forEach((a) => { a.href = `/profiles/${encodeURIComponent(slug)}#grading`; });
+});
+</script>
 <script src="js/nav.js?v=9"></script>
 </body>
 </html>

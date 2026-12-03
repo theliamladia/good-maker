@@ -19,6 +19,16 @@
   // Preview-only pieces stay locked (no download) unless the signed-in account
   // owns them (see api/_account.js UNLOCKS, sent by api/me and applied by js/account.js).
   const isLocked = (o) => !!o.locked && !o.owned;
+  // UBIQUITY®: which copy of a colourway you're wearing. Your best graded copy unless you pick
+  // another (or UNGRADED) in the colour row; null when you have no graded copy of it.
+  // (A crate piece unlocks a colour, or a whole piece with one colour: look under either id.)
+  const copiesOf = (c) => { const g = state.grades || {}; return c ? g[c.id] || (c.kind && c.kind.colors.length === 1 && g[c.kind.id]) || null : null; };
+  const gradeOf = (c) => {
+    const list = copiesOf(c);
+    if (!list || !list.length) return null;
+    const pick = (state.wear || {})[c.id];
+    return pick === 'none' ? null : list.find((g) => g.cert === pick) || list[0];
+  };
   const PANTS = catalogue(window.PANTS);
   // ACCESSORIES: worn over any top and bottom (window.ACCESSORIES; locked ones preview until owned).
   const ACCS = catalogue(window.ACCESSORIES || []);
@@ -681,6 +691,22 @@
     }
     const label = el.querySelector('.sw-label');
     label.textContent = selected.color || '';
+    // UBIQUITY®: your graded copies of this colourway, to choose which one you wear.
+    const copies = el.id === 'shoeColors' ? null : copiesOf(selected);
+    let row = el.querySelector('.sw-grade');
+    if (copies && copies.length) {
+      if (!row) { row = document.createElement('div'); row.className = 'sw-grade'; el.append(row); }
+      const cur = gradeOf(selected);
+      const btn = (text, val, rank) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-grade-btn mono';
+        if (rank) { const x = document.createElement('i'); x.className = `sw-x ${rank}`; b.append(x); }
+        b.append(text);
+        b.setAttribute('aria-pressed', String(val === 'none' ? !cur : !!cur && cur.cert === val));
+        b.onclick = () => { (state.wear ||= {})[selected.id] = val; state.fadeNext = true; drawColors(el, selected, onPick); render(); };
+        return b;
+      };
+      row.replaceChildren(btn('UNGRADED', 'none'), ...copies.map((g) => btn(`${g.grade} · ${g.serial}`, g.cert, g.rank)));
+    } else if (row) row.remove();
     if (isLocked(selected)) {
       const src = crateOf(selected), get = document.createElement('a');
       get.className = 'sw-get'; get.href = src.href; get.textContent = src.sale ? 'TODAY ON SAMPLE SALE · BUY IT ON MARKET® →' : src.verb === 'COMPLETE' ? 'LOCKED · COMPLETE THE SOWWY SET →' : `LOCKED · ${ODDS.has(selected.id) ? `${fmtPct(ODDS.get(selected.id))} IN` : 'IN'} ${src.name} · OPEN IT →`;
@@ -979,6 +1005,8 @@
       addDrop(part((k) => !OWN[k.drop]), { filter: 'private', label: 'PRIVATE', extra: true });
     },
     addDrop: (cat, opts) => addDrop(cat, opts),
+    // UBIQUITY®: your graded copies by colour id ({ id: [{ grade, rank, serial, cert }] }, best first, from /api/me).
+    grades: (map) => { state.grades = map || {}; drawAccessories(); drawOutfits(); render(); },
     unlock: (ids) => {
       let any = false;
       for (const k of [...SHIRTS, ...PANTS, ...ACCS]) for (const c of k.colors) if (c.locked && (ids.includes(k.id) || ids.includes(c.id))) { c.owned = true; any = true; }
@@ -1100,11 +1128,21 @@
       let pants = null;
       if (!state.noBottom || !state.noShoes) {
         pants = await loadPants(state.pants);
-        if (state.noBottom) pants = shoePart(pants, true);         // just the shoes
-        else if (state.noShoes) pants = shoePart(pants, false);    // the pants, barefoot
+        const gBot = !state.noBottom && gradeOf(state.pants);
+        if (gBot && window.GoodMark && pants) pants = GoodMark.texture(pants, 'bottom', gBot.rank);
       }
+      {
+        if (pants && state.noBottom) pants = shoePart(pants, true);         // just the shoes
+        else if (pants && state.noShoes) pants = shoePart(pants, false);    // the pants, barefoot
+      }
+      const shirtOnly = outfit;
       outfit = SkinLib.combineOutfit(outfit, pants, state.tucked || !canTuck());
+      // UBIQUITY®: a graded top wears its cross on the lowest rows of it that still show (js/grade-mark.js).
+      const gTop = !noTop && gradeOf(o);
+      if (gTop && window.GoodMark) outfit = GoodMark.onOutfit(outfit, shirtOnly, gTop.rank);
       var accImg = state.acc ? await loadLocked(state.acc.src).catch(() => null) : null;
+      const gAcc = accImg && gradeOf(state.acc);
+      if (gAcc && window.GoodMark) accImg = GoodMark.texture(accImg, 'acc', gAcc.rank, state.acc.id);
     } catch (err) {
       if (id !== renderId) return;
       // Couldn't load this colour (e.g. a locked one that isn't set up yet).
@@ -1527,8 +1565,9 @@
   // The address bar follows the look, so any outfit can be copied and shared.
   let booted = false;
   const allTops = () => SHIRTS.flatMap((k) => k.colors);
-  const topById = (id) => allTops().find((c) => c.id === id);
-  const pantsById = (id) => ALL_PANTS.find((p) => p.id === id);
+  // (A link may name a piece rather than a colour, e.g. a slab's WEAR IT →: its first colour.)
+  const topById = (id) => allTops().find((c) => c.id === id) || allTops().find((c) => c.kind && c.kind.id === id);
+  const pantsById = (id) => ALL_PANTS.find((p) => p.id === id) || ALL_PANTS.find((p) => p.kind && p.kind.id === id);
   function currentLook(withName = true) {
     const o = state.outfit, p = state.pants;
     const L = {};

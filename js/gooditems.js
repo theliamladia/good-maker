@@ -66,12 +66,14 @@ window.GoodItems = (() => {
   }
   // Draw any crate item into a canvas. item = { id, tex, hem, bottom, accessory } (from /api/crate).
   // While a sealed piece loads, its canvas pulses softly (gi-wait in good.css); never a dead blank.
-  async function draw(item, cv) {
+  // rank (UBIQUITY®: 'prestige' | 'sterling' | 'patina') paints that grade's cross on (js/grade-mark.js).
+  async function draw(item, cv, rank) {
     if (item.id === 'golden-ticket') { ticket(cv); return; }
     cv.classList.add('gi-wait');
     try {
       let img = await locked(item.tex);
       if (item.hem) img = hem(img);
+      if (rank && window.GoodMark) img = GoodMark.texture(img, item.bottom ? 'bottom' : item.accessory ? 'acc' : 'top', rank, item.id);
       flat(img, cv, item.bottom, item.accessory);
     } catch (e) { cv.classList.add('gi-fail'); throw e; } finally { cv.classList.remove('gi-wait'); }
   }

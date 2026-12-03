@@ -18,6 +18,7 @@ const crypto = require('crypto');
 const { redis, configured, overLimit, parseBody } = require('./_redis');
 const { sha, currentUser, endSession, saveUser, unlocksFor, isOwner, seesPrivate, privateWho, slugOf, claimProfile } = require('./_account');
 const ACH = require('./_achievements');
+const GRADE = require('./_grade');
 const { applySeeds } = require('./_seeds');
 const { privateIds } = require('./_private');
 const { dropIds } = require('./_drop');
@@ -132,11 +133,12 @@ module.exports = async function handler(req, res) {
       }
       const rows = (await redis('LRANGE', `user:${user.uid}:wardrobe`, 0, MAX_LOOKS - 1)) || [];
       const hasSkin = !!(await redis('EXISTS', `user:${user.uid}:skin`));
-      const inv = ((await redis('LRANGE', `user:${user.uid}:inv`, 0, -1)) || []).map((r) => JSON.parse(r));
+      const rawInv = ((await redis('LRANGE', `user:${user.uid}:inv`, 0, -1)) || []).map((r) => JSON.parse(r));
+      const inv = rawInv.map((e) => GRADE.view(e));   // UBIQUITY®: a grade stays hidden until it's back from the atelier
       await ACH.touch(user.uid);
       const achievements = await ACH.list(user.uid);
       const profile = await claimProfile(user);
-      res.status(200).json({ user: { name: user.name, coins: user.coins || 0, hasSkin, unlocks: await unlocksFor(user), owner: isOwner(user) || undefined, private: (await seesPrivate(user)) || undefined, profile, prefs: user.prefs || null, daily: await dailyOf(user.uid), notify: await NOTIFY.mine(user.uid) }, wardrobe: rows.map((r) => JSON.parse(r)), inventory: inv, achievements });
+      res.status(200).json({ user: { name: user.name, coins: user.coins || 0, hasSkin, unlocks: await unlocksFor(user), grades: GRADE.forMaker(rawInv), owner: isOwner(user) || undefined, private: (await seesPrivate(user)) || undefined, profile, prefs: user.prefs || null, daily: await dailyOf(user.uid), notify: await NOTIFY.mine(user.uid) }, wardrobe: rows.map((r) => JSON.parse(r)), inventory: inv, achievements });
       return;
     }
     if (req.method !== 'POST') { res.status(405).json({ error: 'method' }); return; }

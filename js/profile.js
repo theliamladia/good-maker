@@ -130,6 +130,8 @@
     $('iEmpty').hidden = p.inventory.length > 0;
     $('inv').replaceChildren(...inventory(p.inventory, items));
     more($('iMore'), $('inv'), PIECES_FIRST, 'PIECES');
+    // UBIQUITY®: graded copies as slabs; on your own profile, the atelier and what's ready to grade (js/grading.js).
+    if (window.GoodGrading) GoodGrading.mount({ p, items, mine, me: m, post, toast });
 
     // Home skin and fits (each fit drawn on their home skin)
     let skin;

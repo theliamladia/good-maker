@@ -13,6 +13,7 @@
 //   GET  /api/crate?house=mine          -> the HOUSE® pieces you own and today's shelf (to try on), as a MAKER® catalogue { tops, pants }
 //   POST /api/crate { action: 'house', hid } -> buy that HOUSE® piece (one of one); another takes its place
 //   GET  /api/crate?casino=1 · POST { action: 'casino', game, move, ... } -> GOOD® CASINO (api/_casino.js)
+//   POST /api/crate { action: 'grade', entry } -> UBIQUITY®: send that copy to be graded (10 GOOD® COINS, 24 hours; api/_grade.js)
 // Signed in only. Opening costs 5 GOOD® COINS; the roll happens here, never on
 // the page. Every roll is serialized per item (GD-001, GD-002, ...) and added to
 // the account's inventory (user:<uid>:inv). A piece you already had refunds 2.
@@ -26,6 +27,7 @@ const open4 = () => Date.now() >= OPEN4 || (process.env.CRATE4_EARLY === '1' && 
 const ACH = require('./_achievements');
 const HOUSE = require('./_house');
 const CASINO = require('./_casino');
+const GRADE = require('./_grade');
 
 // Weighted pick in hundredths of a percent, from a cryptographic RNG.
 function pick(odds) {
@@ -78,6 +80,7 @@ async function market(me, body, res) {
       if (!raw) { res.status(404).json({ error: 'not_found' }); return; }
       const entry = JSON.parse(raw);
       if (entry.serial === 'GD-999') { res.status(400).json({ error: 'not_tradable' }); return; }
+      if (entry.ready && Date.parse(entry.ready) > Date.now()) { res.status(400).json({ error: 'at_atelier' }); return; }   // UBIQUITY®: back first
       if (!(await redis('LREM', `user:${me.uid}:inv`, 1, raw))) { res.status(409).json({ error: 'busy' }); return; }
       // That was the last copy: the piece is no longer owned (locked in MAKER® again).
       if (raws.filter((r) => JSON.parse(r).item === entry.item).length < 2) await redis('SREM', `user:${me.uid}:owned`, entry.item);
@@ -115,7 +118,7 @@ async function market(me, body, res) {
     const at = new Date().toISOString();
     await redis('LPUSH', `user:${buyer.uid}:inv`, JSON.stringify({ ...listing.entry, bought: at }));
     await redis('SADD', `user:${buyer.uid}:owned`, listing.entry.item);
-    await redis('LPUSH', 'market:sales', JSON.stringify({ item: listing.entry.item, serial: listing.entry.serial, price: listing.price, at }));
+    await redis('LPUSH', 'market:sales', JSON.stringify({ item: listing.entry.item, serial: listing.entry.serial, ...(listing.entry.grade ? { grade: listing.entry.grade } : {}), price: listing.price, at }));
     await redis('LTRIM', 'market:sales', 0, 99);
     const t = { item: listing.entry.item, serial: listing.entry.serial, price: listing.price, at };
     await logTrade(buyer.uid, { ...t, type: 'buy', with: listing.seller, withSlug: slugOf(listing.seller), balance: buyer.coins });
@@ -211,7 +214,7 @@ module.exports = async function handler(req, res) {
         const u = JSON.parse((await redis('GET', `user:${uid}`)) || '{}');
         who[uid] = { name: u.name, slug: slugOf(u.name), skin: !!(await redis('EXISTS', `user:${uid}:skin`)) };
       }
-      const listings = rows.map((l) => ({ lid: l.lid, item: l.entry.item, serial: l.entry.serial, price: l.price, seller: (who[l.uid] && who[l.uid].name) || l.seller, sellerSlug: who[l.uid] && who[l.uid].slug, sellerSkin: !!(who[l.uid] && who[l.uid].skin), at: l.at, mine: !!me && l.uid === me.uid }));
+      const listings = rows.map((l) => ({ lid: l.lid, item: l.entry.item, serial: l.entry.serial, ...(GRADE.isGraded(l.entry) ? { grade: l.entry.grade, rank: GRADE.rankOf(l.entry.grade), cert: l.entry.cert } : {}), price: l.price, seller: (who[l.uid] && who[l.uid].name) || l.seller, sellerSlug: who[l.uid] && who[l.uid].slug, sellerSkin: !!(who[l.uid] && who[l.uid].skin), at: l.at, mine: !!me && l.uid === me.uid }));
       // The last 100 sales feed the tape, the floor/last/change columns and 24H volume.
       const sales = ((await redis('LRANGE', 'market:sales', 0, 99)) || []).map((r) => JSON.parse(r));
       const trades = me ? ((await redis('LRANGE', `user:${me.uid}:trades`, 0, 199)) || []).map((r) => JSON.parse(r)) : [];
@@ -295,6 +298,11 @@ module.exports = async function handler(req, res) {
       await market(me, body, res); return;
     }
     if (action === 'casino') { await CASINO.play(req, res, me, body, { lockUser, unlockUser }); return; }
+    // UBIQUITY®: send a crate piece to the atelier to be graded (api/_grade.js).
+    if (action === 'grade') {
+      if (await overLimit(req, `grade:${me.uid}`, 30)) { res.status(429).json({ error: 'slow_down' }); return; }
+      await GRADE.send(me, body, res, { lockUser, unlockUser, saveUser }); return;
+    }
     if (action !== 'open') { res.status(400).json({ error: 'action' }); return; }
     if (four && !open4()) { res.status(403).json({ error: 'not_open', opensAt: new Date(OPEN4).toISOString() }); return; }
     await dedupeSerials();

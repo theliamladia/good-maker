@@ -265,7 +265,7 @@
       more.innerHTML = `<summary class="mono">${ls.length > 1 ? `ALL ${ls.length} COPIES` : 'THIS COPY'}</summary><ol></ol>`;
       more.querySelector('ol').replaceChildren(...ls.map((l) => {
         const li = document.createElement('li');
-        const ser = document.createElement('span'); ser.className = 'mk-ser mono'; ser.textContent = l.serial;
+        const ser = document.createElement('span'); ser.className = 'mk-ser mono'; ser.textContent = l.grade ? `${l.serial} · GRADE ${l.grade} ${({ prestige: 'PRESTIGE™', sterling: 'STERLING™', patina: 'PATINA™' })[l.rank] || ''}` : l.serial;   // UBIQUITY®: graded copies keep their grade
         const pr = document.createElement('span'); pr.className = 'mk-price mono'; pr.innerHTML = `${coin}${l.price}`;
         li.append(ser, seller(l), pr, buyButton(l));
         return li;
@@ -280,10 +280,10 @@
     if (!me) { $('sellNote').innerHTML = '<a class="foot-link" href="account">Sign in</a> to list your pieces.'; $('doubles').replaceChildren(); return; }
     const count = {}, stats = Object.fromEntries(book().map((r) => [r.id, r]));
     for (const e of inventory) count[e.item] = (count[e.item] || 0) + 1;
-    const spare = inventory.filter((e) => e.serial !== 'GD-999').sort((a, b) => a.item.localeCompare(b.item) || (+a.serial.slice(3) || 0) - (+b.serial.slice(3) || 0));
+    const spare = inventory.filter((e) => e.serial !== 'GD-999' && !e.atelier).sort((a, b) => a.item.localeCompare(b.item) || (+a.serial.slice(3) || 0) - (+b.serial.slice(3) || 0));
     if (!spare.length) { $('doubles').replaceChildren(Object.assign(document.createElement('p'), { className: 'mk-empty', textContent: 'Nothing to sell yet. Every piece you pull from a GOOD® CRATE shows up here.' })); return; }
     $('doubles').replaceChildren(...spare.map((e) => {
-      const f = piece(items[e.item], count[e.item] < 2 ? `${e.serial} · YOUR ONLY COPY` : e.serial);
+      const f = piece(items[e.item], `${e.serial}${e.grade && !e.atelier ? ` · GRADE ${e.grade}` : ''}${count[e.item] < 2 ? ' · YOUR ONLY COPY' : ''}`);
       const b = stats[e.item];
       const hint = b ? [b.floor != null && `FLOOR ${c(b.floor)}`, b.last != null && `LAST ${c(b.last)}`].filter(Boolean).join(' · ') : '';
       if (hint) { const h = document.createElement('span'); h.className = 'mk-hint mono'; h.innerHTML = hint; f.querySelector('.mk-meta').after(h); }
@@ -306,7 +306,7 @@
     $('sold').replaceChildren(...sales.slice(0, 20).map((s) => {
       const tr = document.createElement('tr');
       tr.innerHTML = `<td class="mono"></td><td></td><td class="mono"></td><td class="num mono">${c(s.price)}</td>`;
-      tr.children[0].textContent = ago(s.at); tr.children[1].textContent = nameOf(s.item); tr.children[2].textContent = s.serial;
+      tr.children[0].textContent = ago(s.at); tr.children[1].textContent = nameOf(s.item); tr.children[2].textContent = s.grade ? `${s.serial} · ${s.grade}` : s.serial;
       return tr;
     }));
   }

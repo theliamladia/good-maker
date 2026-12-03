@@ -26,10 +26,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <link rel="stylesheet" href="account.css?v=7">
   <link rel="stylesheet" href="profile.css?v=3">
   <link rel="stylesheet" href="white.css?v=3">
+  <link rel="stylesheet" href="grading.css?v=1">
 </head>
 <body class="w-page ac-page pf-page">
 
@@ -94,6 +95,26 @@
       <button type="button" class="pf-more mono" id="iMore" aria-controls="inv" aria-expanded="false" hidden></button>
     </section>
 
+    <section class="pf-sec gr-sec" id="grading" aria-labelledby="gTitle" hidden>
+      <header class="pf-bar"><h2 class="mono" id="gTitle">GRADING</h2><span class="mono" id="gCount"></span></header>
+      <p class="gr-intro">Crate pieces, graded 1 to 10 by <a class="foot-link" href="ubiquity">UBIQUITY®</a>.</p>
+      <div class="gr-sum" id="gSum"></div>
+      <div class="gr-block" id="gAtWrap" hidden>
+        <p class="gr-h mono"><span>AT THE ATELIER · <span id="gAtN"></span></span><em>ONLY YOU SEE THIS · BACK IN 24 HOURS</em></p>
+        <div class="gr-queue" id="gAtelier"></div>
+      </div>
+      <div class="gr-block">
+        <p class="gr-h mono"><span>THE SLABS</span><em>BEST FIRST</em></p>
+        <div class="gr-slabs" id="gSlabs"></div>
+        <p class="pf-empty" id="gEmpty" hidden>No graded pieces yet.</p>
+      </div>
+      <div class="gr-block" id="gReadyWrap" hidden>
+        <p class="gr-h mono"><span>READY TO GRADE · <span id="gReadyN"></span></span><em>ONLY YOU SEE THIS · 10 GOOD® COINS · 24 HOURS</em></p>
+        <div class="gr-ready" id="gReady"></div>
+      </div>
+      <p class="pf-empty" id="gNone" hidden>Pull a piece from a <a class="foot-link" href="crates">GOOD® CRATE</a> and it can be graded here.</p>
+    </section>
+
     <section class="pf-sec" aria-labelledby="cTitle">
       <header class="pf-bar"><h2 class="mono" id="cTitle">COMMENTS</h2><span class="mono" id="cCount"></span></header>
       <form class="pf-form" id="cForm" hidden>
@@ -114,10 +135,12 @@
 <script src="js/colors.js?v=6"></script>
 <script src="js/compose.js?v=2"></script>
 <script src="js/ach-row.js?v=1"></script>
-<script src="js/gooditems.js?v=5"></script>
+<script src="js/grade-mark.js?v=1"></script>
+<script src="js/gooditems.js?v=6"></script>
+<script src="js/grading.js?v=1"></script>
 <script src="js/heads.js?v=1"></script>
 <script src="js/ui.js?v=3"></script>
-<script src="js/profile.js?v=16"></script>
+<script src="js/profile.js?v=17"></script>
 <script src="js/nav.js?v=9"></script>
 </body>
 </html>
