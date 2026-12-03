@@ -29,14 +29,14 @@
   matchMedia('(min-width: 701px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 
-// On white pages (body.w-page): MAKER® and DROPS® (with CRATES® and MARKET® under it, below) in
-// the header, the rest under MORE ▾. The phone menu still lists every link (the
+// On white pages (body.w-page): MAKER®, DROPS® (with CRATES® and MARKET® under it, below) and
+// UBIQUITY® in the header, the rest under MORE ▾. The phone menu still lists every link (the
 // originals stay in the nav).
 (() => {
   const nav = document.querySelector('.w-page .site-nav');
   if (!nav) return;
   const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
-  const PRIMARY = ['maker', 'releases', 'crates', 'market'];
+  const PRIMARY = ['maker', 'releases', 'crates', 'market', 'ubiquity'];
   const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
   const acct = nav.querySelector('[data-acct]');
   let at = nav.firstChild;
