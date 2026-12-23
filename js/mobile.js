@@ -61,13 +61,24 @@
   ctr.className = 'm-stage';
   ctr.innerHTML = '<div class="m-body mono" role="radiogroup" aria-label="Body type"><button type="button" role="radio" data-b="classic">CLASSIC</button><button type="button" role="radio" data-b="slim">SLIM</button></div>'
     + '<button type="button" class="m-skin mono">YOUR SKIN</button>'
-    + '<button type="button" class="m-dl" aria-label="Download skin">↓</button>';
+    + '<button type="button" class="m-dl mono" ><span aria-hidden="true">↓</span> DOWNLOAD</button>'
+    + '<button type="button" class="m-undo mono" hidden>↶ UNDO</button>';
   stage.append(ctr);
   ctr.querySelector('.m-body').onclick = (e) => { const b = e.target.closest('[data-b]'); if (b) $('body').querySelector(`[data-body="${b.dataset.b}"]`)?.click(); };
   const syncBody = () => ctr.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-checked', $('body').querySelector(`[data-body="${b.dataset.b}"]`)?.getAttribute('aria-checked') || 'false'));
   new MutationObserver(syncBody).observe($('body'), { subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
   syncBody();
-  ctr.querySelector('.m-dl').onclick = () => $('download').click();
+  // Nothing to download yet? Say why, and go to what's missing.
+  ctr.querySelector('.m-dl').onclick = () => {
+    const dl = $('download');
+    if (!dl.disabled) { dl.click(); return; }
+    if (body.classList.contains('look-locked')) { lock.classList.remove('m-nudge'); void lock.offsetWidth; lock.classList.add('m-nudge'); return; }
+    if (window.GoodApp && GoodApp.current().isDemo) you(true);
+  };
+  const back = ctr.querySelector('.m-undo');
+  back.setAttribute('aria-label', 'Undo the last change');
+  back.onclick = () => window.GoodApp && GoodApp.undo();
+  document.addEventListener('good:undo', (e) => { back.hidden = !e.detail; });
 
   // YOUR SKIN: the left panel as a sheet over everything, with DONE
   const done = document.createElement('button');
@@ -93,11 +104,11 @@
   const bar = document.createElement('div');
   bar.className = 'm-bar';
   const share = document.createElement('button');
-  share.type = 'button'; share.className = 'm-share'; share.setAttribute('aria-label', 'Share this fit'); share.textContent = '↗';
+  share.type = 'button'; share.className = 'm-share mono'; share.setAttribute('aria-label', 'Share this fit'); share.textContent = 'SHARE ↗';
   share.onclick = async () => {
     const url = location.href;
     try { if (navigator.share) { await navigator.share({ title: 'My fit · MAKER® · GOOD®', url }); return; } } catch { return; }
-    try { await navigator.clipboard.writeText(url); share.textContent = '✓'; setTimeout(() => { share.textContent = '↗'; }, 1400); }
+    try { await navigator.clipboard.writeText(url); share.textContent = 'COPIED ✓'; setTimeout(() => { share.textContent = 'SHARE ↗'; }, 1600); }
     catch { if (window.GoodUI) GoodUI.ask({ title: 'SHARE THIS FIT', label: 'COPY THE LINK', value: url, ok: 'DONE', cancel: '', allowEmpty: true }); }   // no share, no clipboard: copy it by hand
   };
   // A locked piece in the look: the note under DOWNLOAD (hidden on phones) comes up over the bar,
@@ -125,9 +136,14 @@
   acts.className = 'mk-actions';
   stage.after(acts);
   acts.append($('download'), $('downloadHint'), save, $('mcStand'));
+  // GOOD® COINS, in one line: under the actions on a computer, at the foot of the pieces on phones.
+  const coins = document.createElement('p');
+  coins.className = 'mk-coins';
+  coins.innerHTML = '<a href="account">GOOD® COINS</a> are free. Save a fit, earn 10. <a href="crates">Open a crate</a> for 5.';
   // Move SAVE TO WARDROBE into the bar on phones, and back on wider screens.
   function place() {
     const m = mq.matches;
+    (m ? panel : acts).append(coins);
     if (m && tabs.parentNode !== right) right.prepend(tabs);
     if (!m && tabs.parentNode !== panel) panel.prepend(tabs);
     if (m && save.parentNode !== bar) { bar.append(save, share); right.append(lock, bar); }

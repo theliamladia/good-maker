@@ -73,8 +73,34 @@
   const FILTER_NAMES = { all: 'ALL', basics: 'THE BASICS', fall: 'FALL®', current: 'THIS SEASON', crate4: 'CRATE Nº004', crate3: 'CRATE Nº003', crate2: 'CRATE Nº002', crate1: 'CRATE Nº001', deep: 'DEEP END®', baby: 'BABY®' };
   const filtersChanged = () => document.dispatchEvent(new CustomEvent('good:filters'));
   sortLists();
-  // HIDE LOCKED (the checkbox under the filters): pieces you can't wear yet drop out of the lists.
-  const inSeason = (k) => (FILTERS[state.filter] || FILTERS.all)(k) && !(state.hideLocked && k.colors.every(isLocked));
+  // FREE TO WEAR: pieces you can't download yet drop out of the lists.
+  // COLOR ▾: a colourway is in a colour family if one of its swatch colours is.
+  const HUES = { black: ['BLACK', '#131416'], grey: ['GREY', '#9a9ca3'], white: ['WHITE', '#f7f2ea'], blue: ['BLUE', '#0000ff'], green: ['GREEN', '#2e7d4b'], yellow: ['YELLOW', '#ffd23f'],
+    orange: ['ORANGE', '#e2672a'], red: ['RED', '#b3121f'], pink: ['PINK', '#f2a9c0'], purple: ['PURPLE', '#6b3fa0'], brown: ['BROWN', '#6e4631'] };
+  function hueOf(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    const h = !d ? 0 : 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    if (l < 0.13 || (d < 0.06 && l < 0.2)) return 'black';
+    if (l > 0.86 && d < 0.14) return 'white';
+    if (d < 0.075) return l > 0.82 ? 'white' : 'grey';
+    if (h >= 170 && h < 255) return s < 0.2 ? 'grey' : 'blue';
+    if (h >= 65 && h < 170) return 'green';
+    if (h >= 255 && h < 300) return 'purple';
+    if (h >= 300 && h < 345) return l > 0.6 ? 'pink' : h < 322 ? 'purple' : 'red';
+    if (h < 15 || h >= 345) return l > 0.68 ? 'pink' : s < 0.35 ? 'brown' : 'red';
+    if (h < 45) return l < 0.45 || s < 0.45 ? (l > 0.8 ? 'white' : 'brown') : l > 0.8 ? 'white' : h < 33 ? 'orange' : l < 0.55 ? 'brown' : 'yellow';
+    return l < 0.35 ? 'green' : s < 0.35 ? 'brown' : 'yellow';
+  }
+  const huesOf = (c) => (c.hues ||= new Set([].concat(c.swatch || []).join(' ').match(/#[0-9a-f]{6}/gi)?.map(hueOf) || []));
+  // What the filters leave: a test for one colourway (the filter's own, the colour, FREE TO WEAR), or
+  // null when nothing narrows it.
+  function pool() {
+    const has = (FILTERS[state.filter] || {}).has, hue = state.hue, open = state.hideLocked;
+    return has || hue || open ? (c) => (!has || has(c)) && (!hue || huesOf(c).has(hue)) && (!open || !isLocked(c)) : null;
+  }
+  const inSeason = (k) => (FILTERS[state.filter] || FILTERS.all)(k) && k.colors.some(pool() || (() => true));
   // Where a locked piece comes from, for the LOCKED note under the colours and on DOWNLOAD.
   const crateOf = (c) => (String(c.id).startsWith('hse-') ? { name: 'MARKET®', href: 'market#house', verb: 'BUY IT ON', sale: true }
     : /^c4-doubbie-ii-(sowwy-weewy|weewy-sowwy)$/.test(c.id) ? { name: 'THE SOWWY SET', href: 'xmas#set', verb: 'COMPLETE' }
@@ -84,17 +110,22 @@
     : CRATE1.has(c.id) || (c.kind && CRATE1.has(c.kind.id)) ? { name: 'GOOD® CRATE Nº001', href: 'crate' } : { name: 'A GOOD® CRATE', href: 'releases' });
   // The odds of pulling each crate piece (api/crate), for the LOCKED note: fetched once, after boot.
   const ODDS = new Map();
+  let cratePrice = 5;
+  const oddsOf = (c) => ODDS.get(c.id) ?? (c.kind && ODDS.get(c.kind.id));
   const fmtPct = (p) => `${p < 1 ? p.toFixed(1) : String(+p.toFixed(1)).replace(/\.0$/, '')}%`;
   setTimeout(() => Promise.all(['api/crate', 'api/crate?crate=2', 'api/crate?crate=3', 'api/crate?crate=4'].map((u) => fetch(u).then((r) => r.json()).catch(() => ({}))))
-    .then((cs) => { for (const c of cs) for (const it of c.items || []) if (typeof it.pct === 'number') ODDS.set(it.id, it.pct); try { drawOutfits(); } catch {} }), 1500);
-  const LOCK_TAG = '<span class="lock-tag" role="img" aria-label="Locked"></span>';   // a small hollow dot
+    .then((cs) => { for (const c of cs) for (const it of c.items || []) {
+      if (typeof c.price === 'number') cratePrice = c.price;
+      if (typeof it.pct === 'number') for (const id of [it.id].concat(it.unlock || [])) ODDS.set(id, it.pct);
+    } try { drawOutfits(); if (document.body.classList.contains('look-locked')) render(); } catch {} }), 1500);
+  const LOCK_TAG = '<span class="lock-tag mono"><i aria-hidden="true"></i>LOCKED</span>';   // a padlock and the word
   // ALL keeps its sections (sortLists); any other filter is plain A–Z.
   const az = (a, b) => plain(a).localeCompare(plain(b), 'en', { numeric: true });
   const listed = (list) => { const l = list.filter(inSeason); return state.filter === 'all' ? l : l.sort(az); };
   const lineShirts = () => listed(SHIRTS);
   // Under a drop's filter (addDrop) a card shows and puts on that drop's colourway of the piece
   // (FRIDAY PROGRAMME®'s JEAN® is OLIVE™ or KHAKI™, not SPRINGSTEEN™); elsewhere, the colour last picked.
-  const inFilter = () => (FILTERS[state.filter] || {}).has;
+  const inFilter = () => pool();
   // Under such a filter: the colour last picked if it belongs, else the first of the filter's you
   // own, else its first (never a colourway from outside the filter).
   const shownOf = (k) => {
@@ -123,7 +154,8 @@
     hood: 'up',          // 'up' | 'down', for tops that come both ways (hoodDown)
     pants: freePants(DEFAULT_TOP), // the default top's pairing, never a locked piece
     filter: 'all',       // the filter dropdown on the shirt and pants lists (FILTERS)
-    hideLocked: false,   // HIDE LOCKED: leave out pieces you can't wear yet
+    hideLocked: false,   // FREE TO WEAR: leave out pieces you can't download yet
+    hue: '',             // COLOR ▾: one of HUES
     pantsPicked: false,  // once the user picks pants, shirts stop changing them
     noTop: false,        // the top was taken off (equipped squares by the model)
     noBottom: false,     // the bottom (pants) was taken off
@@ -346,6 +378,11 @@
   const fillPants = grid($('pants'));
   // In ALL, a quiet heading over each section: NEW · Q&G®, THE BASICS, EVERYTHING ELSE.
   function withHeads(kinds, cards) {
+    if (!kinds.length) {
+      const none = document.createElement('p'); none.className = 'mk-none'; none.textContent = 'Nothing here with these filters. ';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mono'; b.textContent = 'SHOW EVERYTHING';
+      b.onclick = () => window.GoodApp.clearFilters(); none.append(b); return [none];
+    }
     if (state.filter !== 'all') return cards;
     const names = [lead ? `NEW · ${FILTER_NAMES[lead] || ''}` : '', 'THE BASICS', 'EVERYTHING ELSE · A–Z'];
     const out = []; let at = -1;
@@ -459,7 +496,8 @@
   async function drawOutfits() {
     const id = ++drawId;
     // Cover art: a kind's GOOD® BLUE colourway if it has one, else its current colour.
-    const ids = inFilter(), cover = (k) => (ids ? shownOf(k) : k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '')) || k.current);
+    const own = !!(FILTERS[state.filter] || {}).has || !!state.hue, ok = pool() || (() => true);
+    const cover = (k) => (own ? shownOf(k) : k.colors.find((c) => /^GOOD® BLUE/.test(c.color || '') && ok(c)) || shownOf(k));
     const shirts = lineShirts();
     const thumbs = await Promise.all(shirts.map((k) => {
       const o = cover(k);
@@ -591,7 +629,7 @@
     if (!box) return;
     const list = box.querySelector('.acc-list');
     const none = card(!state.acc, '<span class="acc-none" aria-hidden="true">∅</span><span class="outfit-name">NONE</span>', () => { state.acc = null; drawAccessories(); render(); });
-    const cards = ACCS.flatMap((k) => k.colors.filter((c) => !(state.hideLocked && isLocked(c))).map((c) => {
+    const cards = ACCS.flatMap((k) => k.colors.filter((c) => !(state.hideLocked && isLocked(c)) && (!state.hue || huesOf(c).has(state.hue))).map((c) => {
       const el = card(state.acc === c, `${isLocked(c) ? LOCK_TAG : ''}${LOCKED_THUMB}<span class="outfit-name">${k.name} ${c.color}</span>`, () => { state.acc = c; drawAccessories(); render(); });
       if (isLocked(c)) el.classList.add('is-locked');
       whenSeen(el, () => accThumb(c).then((src) => {
@@ -648,8 +686,8 @@
     const all = selected.kind.colors, inF = has ? all.filter(has) : all;
     const colors = inF.length ? inF : all;
     el.hidden = false;
-    if (el._kind !== selected.kind || el._n !== colors.length || el._f !== state.filter) {   // (a colourway can join a kind later: addDrop)
-      el._kind = selected.kind; el._n = colors.length; el._f = state.filter;
+    if (el._kind !== selected.kind || el._n !== colors.length || el._f !== `${state.filter}|${state.hue}`) {   // (a colourway can join a kind later: addDrop)
+      el._kind = selected.kind; el._n = colors.length; el._f = `${state.filter}|${state.hue}`;
       const dots = document.createElement('div');
       dots.className = 'sw-dots';
       dots.hidden = colors.length < 2;
@@ -683,7 +721,7 @@
     label.textContent = selected.color || '';
     if (isLocked(selected)) {
       const src = crateOf(selected), get = document.createElement('a');
-      get.className = 'sw-get'; get.href = src.href; get.textContent = src.sale ? 'TODAY ON SAMPLE SALE · BUY IT ON MARKET® →' : src.verb === 'COMPLETE' ? 'LOCKED · COMPLETE THE SOWWY SET →' : `LOCKED · ${ODDS.has(selected.id) ? `${fmtPct(ODDS.get(selected.id))} IN` : 'IN'} ${src.name} · OPEN IT →`;
+      get.className = 'sw-get'; get.href = src.href; get.textContent = src.sale ? 'TODAY ON SAMPLE SALE · BUY IT ON MARKET® →' : src.verb === 'COMPLETE' ? 'LOCKED · COMPLETE THE SOWWY SET →' : `LOCKED · ${oddsOf(selected) ? `${fmtPct(oddsOf(selected))} IN` : 'IN'} ${src.name} · OPEN IT →`;
       label.append(document.createElement('br'), get);
     }
   }
@@ -967,9 +1005,12 @@
   // For js/runway.js: fetch a player's skin and read the current skin.
   window.GoodApp = {
     // The filter row (js/maker-ui.js): names, the one that's on, and the newest collection.
-    filters: () => ({ names: { ...FILTER_NAMES }, on: state.filter, lead }),
+    filters: () => ({ names: { ...FILTER_NAMES }, on: state.filter, lead, hue: state.hue, open: state.hideLocked,
+      hues: Object.entries(HUES).filter(([h]) => [...SHIRTS, ...PANTS].some((k) => k.colors.some((c) => huesOf(c).has(h)))).map(([id, [name, hex]]) => ({ id, name, hex })) }),
+    setHue: (h) => { state.hue = HUES[h] ? h : ''; $('outfits').scrollTop = 0; $('pants').scrollTop = 0; drawAccessories(); setFilter(state.filter); },
+    clearFilters: () => { state.hue = ''; state.hideLocked = false; drawAccessories(); setFilter('all'); },
     setFilter: (v) => setFilter(v),
-    hideLocked: (on) => { state.hideLocked = !!on; $('outfits').scrollTop = 0; $('pants').scrollTop = 0; drawOutfits(); drawAccessories(); },
+    hideLocked: (on) => { state.hideLocked = !!on; drawAccessories(); setFilter(state.filter); },
     skinForName,
     current: () => ({ skin: state.user, name: state.userName, isDemo: state.isDemo }),
     // For js/account.js: the look on screen, putting a saved one on, and the home skin.
@@ -983,6 +1024,7 @@
       name: [!state.noTop && fullName(state.outfit), !state.noBottom && fullName(state.pants)].filter(Boolean).join(' + '),
     }),
     applyLook: (L) => applyLook(L, false).then(() => render()),
+    undo,
     useHomeSkin: (data, name) => { useSkin(data, name, false); render(); },
     loadSkinUrl: async (url) => checkSkin(imageData(await loadImage(url))),
     whenBooted: () => bootDone,
@@ -1190,8 +1232,11 @@
         : { to: state.pants.kind.colors.find(free) || freePants(noTop ? null : o) };
       const swapText = state.swap.off ? 'TAKE IT OFF' : `SWAP FOR ${fullName(state.swap.to)}`;
       dl.title = src.sale ? `${which} is on today's SAMPLE SALE: try it on, then buy it on MARKET® to download it` : `${which} is locked: try it on, then pull it from ${src.name} to download it`;
-      $('downloadHint').innerHTML = `<strong>${which}</strong> IS LOCKED<span class="dl-why">, SO THIS LOOK IS TRY-ON ONLY</span>. <button type="button" class="dl-swap mono" data-swap>${swapText} →</button>`
-        + `<span class="dl-or">OR ${src.verb || 'PULL IT FROM'} <a href="${src.href}">${src.name}</a>.</span>`;
+      // LOCKED, then how to get it: where it comes from, the odds and the price; then the free way out.
+      const odds = oddsOf(piece), crate = !src.verb;
+      $('downloadHint').innerHTML = `<i class="lk-ic" aria-hidden="true"></i><strong>LOCKED</strong> · ${which}<span class="dl-why">. TRY IT ON HERE; TO DOWNLOAD IT, YOU NEED TO OWN IT</span>.`
+        + `<span class="dl-or">${src.verb || 'PULL IT FROM'} <a href="${src.href}">${src.name}</a>${crate && odds ? ` · ${fmtPct(odds)} CHANCE` : ''}${crate ? ` · ${cratePrice} GOOD® COINS A CRATE` : ''}</span>`
+        + `<button type="button" class="dl-swap mono" data-swap>${swapText} →</button>`;
       document.body.classList.add('look-locked');
       showSkin(withLeaves(merged.data, slim), slim);
       return;
@@ -1218,6 +1263,19 @@
     else if (sw.top) selectOutfit(sw.to);
     else pickPants(sw.to);
   });
+
+  // UNDO: under the model on a computer, on the stage on phones (js/mobile.js); Ctrl/⌘+Z too.
+  {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip mk-undo'; b.id = 'undo'; b.textContent = '↶ UNDO'; b.disabled = true;
+    b.setAttribute('aria-label', 'Undo the last change'); b.onclick = () => undo();
+    $('anim').after(b);
+    document.addEventListener('good:undo', (e) => { b.disabled = !e.detail; });
+    addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || e.target.closest('input, textarea') || document.querySelector('.gu-modal, .wd-sheet:not([hidden]), .help-modal:not([hidden])')) return;
+      e.preventDefault(); undo();
+    });
+  }
 
   // ---------- Eraser ----------
   // Pixel maps of the torso (Hair card) and head (Head card) as seen on the
@@ -1542,7 +1600,7 @@
     if (BOOT_FILTER === filter) { setFilter(filter); return; }
     // A link (e.g. a saved fit's OPEN) that names one of these pieces: put it on now.
     const L = BOOT_LOOK;
-    if (L && (ids.has(L.top) || ids.has(L.bottom) || ids.has(L.acc))) return applyLook(L, false).then(() => { render(); drawOutfits(); });
+    if (L && (ids.has(L.top) || ids.has(L.bottom) || ids.has(L.acc))) { quiet = true; return applyLook(L, false).then(() => { render(); drawOutfits(); }); }
     drawOutfits();
   }
 
@@ -1588,8 +1646,24 @@
     return ft;
   }
   const lookUrl = (L) => `${location.origin}${location.pathname}?${new URLSearchParams(L)}`;
+  // ---------- Undo ----------
+  // Each change of outfit (piece, colour, sleeve, tuck, one taken off…) can be stepped back, up to 40.
+  // Looks put on by the page itself (saved settings, links, drops arriving) aren't steps.
+  const past = []; let lastLook = null, quiet = false;
+  function noteLook() {
+    if (!booted) return;
+    const now = JSON.stringify(currentLook(false));
+    if (lastLook && now !== lastLook && !quiet) { past.push(lastLook); if (past.length > 40) past.shift(); }
+    lastLook = now; quiet = false;
+    document.dispatchEvent(new CustomEvent('good:undo', { detail: past.length }));
+  }
+  function undo() {
+    const L = past.pop(); if (!L) return;
+    quiet = true; state.fadeNext = true; applyLook(JSON.parse(L), false);
+  }
   function syncUrl() {
     if (booted) history.replaceState(null, '', lookUrl(currentLook()));
+    noteLook();
     savePrefsSoon();
   }
   // ---------- Saved settings ----------
@@ -1615,6 +1689,7 @@
   // withLook = false when the address bar already names a look (a shared link wins).
   async function applyPrefs(P, withLook) {
     if (!P) return;
+    quiet = booted;
     if (withLook && P.look) await applyLook(P.look, false);
     if (typeof P.keepSkin === 'boolean') { state.keepSkinChosen = true; setKeepSkin(P.keepSkin, false); }
     if (['classic', 'slim'].includes(P.body)) { state.bodyChosen = true; setBody(P.body); }
@@ -1701,7 +1776,7 @@
     .then((had) => (had ? null : loadData(DEMO_SKIN).then((d) => useSkin(d, 'Chinny', true)))).catch(() => render())
     .then(() => (linked ? applyLook(linked, true) : null))
     .then(() => applyPrefs(localPrefs(), !linked))
-    .finally(() => { booted = true; if (linked) syncUrl(); }); // a plain visit keeps a clean address until something changes
+    .finally(() => { booted = true; if (linked) syncUrl(); else noteLook(); }); // a plain visit keeps a clean address until something changes
   window.GoodApp.linked = !!(linked && linked.u);
   window.GoodApp.linkedLook = !!linked;
   window.GoodApp.applyPrefs = (P) => applyPrefs(P, !linked);

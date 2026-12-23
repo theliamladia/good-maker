@@ -46,7 +46,9 @@
   const rest = links.filter((l) => !PRIMARY.includes(key(l)));
   if (!rest.length) return;
   const css = document.createElement('style');
-  css.textContent = `@media (min-width: 701px) { .site-nav .nav-link.nav-more-sec { display: none; } }`;
+  css.textContent = `@media (min-width: 701px) { .site-nav .nav-link.nav-more-sec { display: none; } }
+    .nav-say { display: block; margin-top: 5px; font: 400 0.8rem/1.35 var(--font-sans, Inter, sans-serif); letter-spacing: 0; text-transform: none; opacity: 0.7; white-space: normal; }
+    .site-nav .nav-more-menu { min-width: 300px; }`;
   // White pages have MORE ▾ in white.css; the coloured pages (crates, FALL®, Q&G®) take it from here,
   // on their own ground.
   if (!white) {
@@ -70,9 +72,13 @@
   if (!white) btn.className = 'nav-link mono';
   btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-haspopup', 'true');
   const menu = document.createElement('div'); menu.className = 'nav-more-menu';
+  // What each one is, in a line (here and in the phone menu)
+  const ABOUT = { members: 'Everyone on GOOD®, and their fits', colors: 'Every colour we make, by name', study: 'The stories behind the drops', collaborations: 'Made with other brands, and how to join' };
   for (const l of rest) {
     l.classList.add('nav-more-sec');
-    const c = document.createElement('a'); c.href = l.getAttribute('href'); c.textContent = l.textContent;
+    const say = ABOUT[key(l)];
+    if (say) l.append(Object.assign(document.createElement('small'), { className: 'nav-say', textContent: say }));
+    const c = document.createElement('a'); c.href = l.getAttribute('href'); c.innerHTML = l.innerHTML;
     if (l.hasAttribute('aria-current')) { c.setAttribute('aria-current', 'page'); more.classList.add('here'); }
     menu.append(c);
   }
