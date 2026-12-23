@@ -57,6 +57,7 @@
     <div class="im-actions">
       <button type="button" class="im-open sc" id="open">OPEN THE CRATE</button>
       <a class="im-link sc" href="account" id="inv">MY INVENTORY® →</a>
+      <a class="im-link sc" href="crates#compare">COMPARE CRATES →</a>
     </div>
     <p class="im-wallet sc" id="wallet" aria-live="polite">&nbsp;</p>
     <p class="im-timer sc" data-coin-timer></p>
@@ -113,10 +114,15 @@
     </div>
   </section>
 
-  <section class="im-sec" aria-labelledby="lookTitle">
-    <p class="im-kicker sc">LOOKBOOK</p>
-    <h2 class="im-h2" id="lookTitle">Worn, in motion.</h2>
-    <div class="im-looks" id="looks"></div>
+  <section class="im-sec" aria-labelledby="insideTitle">
+    <p class="im-kicker sc">WHAT'S INSIDE · <span id="insideCount">ODDS PER CRATE</span></p>
+    <h2 class="im-h2" id="insideTitle">The collection.</h2>
+    <h3 class="im-h3 sc">TOPS</h3>
+    <div class="im-grid" id="insideTops"></div>
+    <h3 class="im-h3 sc">BOTTOMS</h3>
+    <div class="im-grid" id="insideBottoms"></div>
+    <h3 class="im-h3 sc">ACCESSORIES</h3>
+    <div class="im-grid" id="insideAcc"></div>
   </section>
 
   <section class="im-sec im-chase" aria-labelledby="chaseTitle">
@@ -136,15 +142,10 @@
     </div>
   </section>
 
-  <section class="im-sec" aria-labelledby="insideTitle">
-    <p class="im-kicker sc">WHAT'S INSIDE · <span id="insideCount">ODDS PER CRATE</span></p>
-    <h2 class="im-h2" id="insideTitle">The collection.</h2>
-    <h3 class="im-h3 sc">TOPS</h3>
-    <div class="im-grid" id="insideTops"></div>
-    <h3 class="im-h3 sc">BOTTOMS</h3>
-    <div class="im-grid" id="insideBottoms"></div>
-    <h3 class="im-h3 sc">ACCESSORIES</h3>
-    <div class="im-grid" id="insideAcc"></div>
+  <section class="im-sec" aria-labelledby="lookTitle">
+    <p class="im-kicker sc">LOOKBOOK</p>
+    <h2 class="im-h2" id="lookTitle">Worn, in motion.</h2>
+    <div class="im-looks" id="looks"></div>
   </section>
 
   <section class="im-sec im-end">
@@ -169,7 +170,7 @@
           <p class="im-p" id="gotMeta"></p>
           <div class="im-actions">
             <button type="button" class="im-open sc" id="again">OPEN ANOTHER</button>
-            <a class="im-link sc" href="./">WEAR IT IN MAKER® →</a>
+            <a class="im-link sc" id="wear" href="./">WEAR IT IN MAKER® →</a>
           </div>
         </div>
       </div>
@@ -180,13 +181,13 @@
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js"></script>
-<script src="js/gooditems.js?v=7"></script>
+<script src="js/gooditems.js?v=8"></script>
 <script src="js/inmotion.js?v=3"></script>
 <script src="js/inmotion-crate.js?v=3"></script>
 <script src="js/inmotion-page.js?v=4"></script>
-<script src="js/inmotion-open.js?v=6"></script>
-<script src="js/crate-progress.js?v=4" data-crate="2"></script>
+<script src="js/inmotion-open.js?v=7"></script>
+<script src="js/crate-progress.js?v=5" data-crate="2"></script>
 <script src="js/coin-timer.js?v=2"></script>
-<script src="js/nav.js?v=13"></script>
+<script src="js/nav.js?v=14"></script>
 </body>
 </html>

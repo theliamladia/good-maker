@@ -14,7 +14,12 @@
     .map((h) => `<i style="background:${h}"></i>`).join('');
 
   let toastT;
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
+  function toast(msg, link) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false;
+    if (link) { const a = document.createElement('a'); a.href = link.href; a.textContent = link.text; t.append(' ', a); }
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, link ? 8000 : 2800);
+  }
+  const wearNow = (id) => { const href = tryHref(id); return href ? { href, text: 'WEAR IT →' } : null; };
   async function post(body) {
     const r = await fetch('api/crate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -55,35 +60,12 @@
       + `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="1.8" fill="currentColor"/></svg>`;
   }
 
-  // TRY IT ON: the MAKER® link that puts a piece on (index.html?top=&bottom=&acc=, read by lookFromUrl in js/app.js).
-  // A crate item's unlock is a MAKER® colour id, a kind id (its first colour) or a set [top, bottom].
-  // Anything missing is filled with the house default (and a top's own pairing), so nobody is shown half-dressed.
+  // TRY IT ON / WEAR: the MAKER® link that puts a piece on over your own fit (GoodItems.wearHref).
   // SAMPLE SALE (hse-*) pieces reach MAKER® once owned, or to try on while they're on today's shelf.
-  const CAT = { top: window.OUTFITS || [], bottom: window.PANTS || [], acc: window.ACCESSORIES || [] };
-  function findColour(id) {
-    for (const [part, kinds] of Object.entries(CAT)) for (const k of kinds) {
-      if (k.id === id && k.colors && k.colors[0]) return { part, c: k.colors[0] };
-      const c = (k.colors || []).find((x) => x.id === id); if (c) return { part, c };
-    }
-    return null;
-  }
   function tryHref(id) {
     const it = items[id];
-    if (!it) return null;
-    const L = {};
-    if (String(id).startsWith('hse-')) {
-      if (!inventory.some((e) => e.item === id) && !house.some((h) => h.id === id)) return null;
-      L[it.bottom ? 'bottom' : 'top'] = id;
-    } else {
-      for (const u of [].concat(it.unlock || [])) { const f = findColour(u); if (f && !L[f.part]) { L[f.part] = f.c.id; if (f.part === 'top' && f.c.pants) L.pair = f.c.pants; } }
-      if (!L.top && !L.bottom && !L.acc) return null;
-    }
-    const dflt = CAT.top[0] && CAT.top[0].colors[0];
-    const q = new URLSearchParams();
-    q.set('top', L.top || (dflt ? dflt.id : 'shirt-cotton-maple-leaf'));
-    q.set('bottom', L.bottom || L.pair || (dflt && dflt.pants) || 'cargo-maple-leaf-fatigue');
-    if (L.acc) q.set('acc', L.acc);
-    return `./?${q}`;
+    if (!it || (String(id).startsWith('hse-') && !inventory.some((e) => e.item === id) && !house.some((h) => h.id === id))) return null;
+    return GoodItems.wearHref(it);
   }
   function tryLink(id, label) {
     const href = tryHref(id); if (!href) return null;
@@ -205,7 +187,7 @@
       b.onclick = async () => {
         if (!sure) { sure = true; b.innerHTML = `ARE YOU SURE? ${coin}${l.price}`; b.classList.add('mk-sure'); t = setTimeout(() => { sure = false; b.textContent = label; b.classList.remove('mk-sure'); }, 4000); return; }
         clearTimeout(t); b.disabled = true; b.textContent = 'BUYING…';
-        try { const j = await post({ action: 'buy', lid: l.lid }); me.coins = j.coins; toast(`IT'S YOURS: ${l.serial}. NOW IN MY INVENTORY® AND MAKER®.`); await refresh(); }
+        try { const j = await post({ action: 'buy', lid: l.lid }); me.coins = j.coins; await refresh(); toast(`IT'S YOURS: ${l.serial}. NOW IN MY INVENTORY® AND MAKER®.`, wearNow(l.item)); }
         catch (e) { if (typeof e.coins === 'number') me.coins = e.coins; toast(ERR[e.code] || 'COULDN’T BUY IT. TRY AGAIN.'); await refresh(); }
       };
     }
@@ -295,9 +277,16 @@
         try { await post({ action: 'list', entry: e.id, price: +row.querySelector('input').value }); toast(count[e.item] < 2 ? `LISTED: ${e.serial}. IT LOCKS IN MAKER® UNTIL IT SELLS OR YOU UNLIST IT.` : `LISTED: ${e.serial}.`); await refresh(); }
         catch (err) { toast(ERR[err.code] || 'COULDN’T LIST IT. TRY AGAIN.'); b.disabled = false; }
       };
+      f.dataset.item = e.item;
       f.querySelector('figcaption').append(row);
       return f;
     }));
+  }
+  // SELL on your account page comes here (?sell=<piece>): straight to it, with the price ready to type.
+  function toSell() {
+    const id = new URLSearchParams(location.search).get('sell'); if (!id) return;
+    const f = [...$('doubles').children].find((x) => x.dataset.item === id); if (!f) return;
+    f.classList.add('mk-here'); f.scrollIntoView({ block: 'center' }); f.querySelector('input').focus({ preventScroll: true });
   }
 
   function drawSold() {
@@ -335,7 +324,7 @@
           try {
             const j = await post({ action: 'house', hid: it.id });
             me.coins = j.coins; items[j.item.id] = j.item; for (const x of j.shelf) items[x.id] = x; house = j.shelf;
-            toast(`IT'S YOURS: ${it.name} ${it.color}, 1 OF 1. NOW IN MY INVENTORY® AND MAKER®.`); await refresh();
+            await refresh(); toast(`IT'S YOURS: ${it.name} ${it.color}, 1 OF 1. NOW IN MY INVENTORY® AND MAKER®.`, wearNow(it.id));
           } catch (e) { if (typeof e.coins === 'number') me.coins = e.coins; toast(ERR[e.code] || 'COULDN’T BUY IT. TRY AGAIN.'); await loadHouse(); }
         };
       }
@@ -387,6 +376,6 @@
     fetch('api/crate?market=1', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ listings: [], sales: [] })),
   ]).then(([c1, c2, c3, c4, m, mk]) => {
     for (const it of [...(c1.items || []), ...(c2.items || []), ...(c3.items || []), ...(c4.items || [])]) items[it.id] = it;
-    take(m, mk); drawAll(); loadHouse();
+    take(m, mk); drawAll(); loadHouse().finally(toSell);
   });
 })();

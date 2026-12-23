@@ -269,3 +269,6 @@ a.mk-seller:hover .mk-av, a.mk-seller:focus-visible .mk-av { outline-color: var(
   .mk-q, .mk-sort select, .mk-set input { font-size: 16px; }
   .mk-q::placeholder { font-size: 0.7rem; }
 }
+
+/* the piece SELL brought you to */
+.mk-here { outline: 1px solid var(--accent); outline-offset: 14px; }

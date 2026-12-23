@@ -102,6 +102,8 @@
     const fig = $('gotFig'); fig.className = item.bottom ? 'gd-fig-b' : item.accessory ? 'gd-fig-a' : '';
     GoodItems.draw(item, fig).catch(() => {});
     $('gotName').replaceChildren(item.name, Object.assign(document.createElement('span'), { className: 'gd-got-c mono', textContent: tm(item.color) }));
+    $('wear').href = GoodItems.wearHref(item) || '/';   // this piece, on your fit
+    $('wear').hidden = !GoodItems.wearHref(item);
     $('gotSerial').textContent = roll.serial;
     $('gotMeta').innerHTML = `${TIER(item)} · ${pct(item.pct)} · ADDED TO MY INVENTORY® AND UNLOCKED IN MAKER®${roll.dup ? ` · YOU ALREADY HAD ONE: +${roll.refund} ${coin} REFUNDED` : ''}`;
     if ((j.achievements || []).length) $('gotMeta').innerHTML += j.achievements.map((a) => `<br><b class="gd-ach">★ ACHIEVEMENT UNLOCKED: ${a.name}</b>`).join('');

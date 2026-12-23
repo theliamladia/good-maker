@@ -370,9 +370,40 @@
   function grid(listEl) {
     return (cards) => {
       const keep = listEl.scrollTop;
-      listEl.replaceChildren(...cards);
+      settle(listEl, () => listEl.replaceChildren(...cards));
       listEl.scrollTop = keep;
     };
+  }
+  // The keyboard in a grid of pieces: Tab stops on it once (the piece that's on, else the first), the
+  // arrows move through it, Home and End go to the ends. A redraw keeps your place.
+  function settle(listEl, redraw) {
+    const at = document.activeElement && listEl.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    redraw();
+    const all = [...listEl.querySelectorAll('.outfit')];
+    const back = at && all.find((b) => b.dataset.k === at);
+    const stop = back || all.find((b) => b.getAttribute('aria-pressed') === 'true') || all[0];
+    for (const b of all) b.tabIndex = b === stop ? 0 : -1;
+    if (back) back.focus({ preventScroll: true });
+    if (listEl._keys) return;
+    listEl._keys = true;
+    listEl.addEventListener('keydown', (e) => {
+      const list = [...listEl.querySelectorAll('.outfit')], i = list.indexOf(document.activeElement);
+      if (i < 0 || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      let to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: list.length - 1 }[e.key];
+      if (to === undefined) {   // up or down a row: the nearest piece across, whatever the sections do
+        const r = list[i].getBoundingClientRect(), down = e.key === 'ArrowDown';
+        let best = Infinity;
+        list.forEach((b, j) => {
+          const q = b.getBoundingClientRect(), dy = down ? q.top - r.top : r.top - q.top;
+          if (dy < 8) return;
+          const d = dy * 10 + Math.abs(q.left - r.left); if (d < best) { best = d; to = j; }
+        });
+      }
+      const next = list[to]; if (!next) return;
+      list.forEach((b) => { b.tabIndex = b === next ? 0 : -1; });
+      next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
   }
   const fillShirts = grid($('outfits'));
   const fillPants = grid($('pants'));
@@ -512,7 +543,7 @@
         ? `${k.colors.every(isLocked) ? LOCK_TAG : ''}${LOCKED_THUMB}${nameOnly(c)}`
         : `${k.isNew ? NEW_TAG : ''}<img class="ghost-thumb" src="${thumbs[i]}" alt="">${nameOnly(c)}`,
       () => selectOutfit(o)
-    ); if (k.colors.every(isLocked)) el.classList.add('is-locked'); if (c.locked) whenSeen(el, () => paintLocked(el, c, false)); return el; })));
+    ); if (k.colors.every(isLocked)) el.classList.add('is-locked'); el.dataset.k = k.id; if (c.locked) whenSeen(el, () => paintLocked(el, c, false)); return el; })));
     drawColors($('shirtColors'), state.outfit, (c) => selectOutfit(c));
     if (state.noTop) $('shirtColors').hidden = true;
     drawPants();
@@ -595,7 +626,7 @@
         ? `${p.kind.colors.every(isLocked) ? LOCK_TAG : ''}${LOCKED_THUMB}${nameOnly(p)}`
         : `${p.kind.isNew ? NEW_TAG : ''}<img class="pants-thumb" src="${thumbs[i]}" alt="">${nameOnly(p)}`,
       () => pickPants(p)
-    ); if (p.kind.colors.every(isLocked)) el.classList.add('is-locked'); if (p.locked) whenSeen(el, () => paintLocked(el, p, true)); return el; })));
+    ); if (p.kind.colors.every(isLocked)) el.classList.add('is-locked'); el.dataset.k = k.id; if (p.locked) whenSeen(el, () => paintLocked(el, p, true)); return el; })));
     drawColors($('pantsColors'), state.pants, pickPants);
     if (state.noBottom) $('pantsColors').hidden = true;
     // Only the shoes these pants come in; a missing pick shows the first pair.
@@ -632,6 +663,7 @@
     const cards = ACCS.flatMap((k) => k.colors.filter((c) => !(state.hideLocked && isLocked(c)) && (!state.hue || huesOf(c).has(state.hue))).map((c) => {
       const el = card(state.acc === c, `${isLocked(c) ? LOCK_TAG : ''}${LOCKED_THUMB}<span class="outfit-name">${k.name} ${c.color}</span>`, () => { state.acc = c; drawAccessories(); render(); });
       if (isLocked(c)) el.classList.add('is-locked');
+      el.dataset.k = c.id;
       whenSeen(el, () => accThumb(c).then((src) => {
         const cv = el.querySelector('canvas.lk'); if (!src || !cv) return;
         cv.width = src.width; cv.height = src.height;
@@ -639,7 +671,8 @@
       }));
       return el;
     }));
-    list.replaceChildren(none, ...cards);
+    none.dataset.k = 'none';
+    settle(list, () => list.replaceChildren(none, ...cards));
   }
   // Tuck: tucked shows the pants' waistband; untucked lets the shirt hang over it.
   // Cropped tops and skirts (noTuck) have nothing to tuck: always tucked, control hidden.
@@ -1598,6 +1631,7 @@
     if (A.length) drawAccessories();
     // A link that asks for this drop (e.g. /gud's WEAR IT IN MAKER® → ./?filter=gud).
     if (BOOT_FILTER === filter) { setFilter(filter); return; }
+    if (BOOT_WEAR.some((id) => ids.has(id))) { putOn(BOOT_WEAR); return; }
     // A link (e.g. a saved fit's OPEN) that names one of these pieces: put it on now.
     const L = BOOT_LOOK;
     if (L && (ids.has(L.top) || ids.has(L.bottom) || ids.has(L.acc))) { quiet = true; return applyLook(L, false).then(() => { render(); drawOutfits(); }); }
@@ -1694,6 +1728,7 @@
     if (typeof P.keepSkin === 'boolean') { state.keepSkinChosen = true; setKeepSkin(P.keepSkin, false); }
     if (['classic', 'slim'].includes(P.body)) { state.bodyChosen = true; setBody(P.body); }
     else render();
+    if (BOOT_WEAR.length) putOn(BOOT_WEAR);   // over the settings that just came back
   }
   function lookFromUrl() {
     const q = new URLSearchParams(location.search);
@@ -1703,6 +1738,21 @@
   // The address bar's look as the page opened (before syncUrl rewrites it), for owner
   // pieces that only arrive after boot (addPrivate).
   const BOOT_LOOK = lookFromUrl();
+  // WEAR IT (?wear=<id>[,<id>]): that piece goes on over what you already have on, whether it's here at
+  // boot or arrives with a drop. Ids are MAKER®'s (a colour, or a piece: its first colour).
+  const BOOT_WEAR = (new URLSearchParams(location.search).get('wear') || '').split(',').filter((id) => /^[a-z0-9-]{2,64}$/.test(id)).slice(0, 3);
+  function putOn(ids) {
+    let any = false;
+    const accs = ACCS.flatMap((k) => k.colors);
+    for (const id of ids) {
+      const top = topById(id), bottom = !top && pantsById(id), acc = !top && !bottom && (accs.find((c) => c.id === id) || accs.find((c) => c.kind.id === id));
+      if (top) { top.kind.current = top; state.outfit = top; state.noTop = false; }
+      if (bottom) { bottom.kind.current = bottom; state.pants = bottom; state.pantsPicked = true; state.noBottom = false; }
+      if (acc) { state.acc = acc; drawAccessories(); }
+      any = any || !!(top || bottom || acc);
+    }
+    if (any) { quiet = true; updateSleeveButtons(); setBody(state.body); }
+  }
   const BOOT_FILTER = new URLSearchParams(location.search).get('filter');   // ?filter=gud from /gud
   // Put a look on. withSkin: also load the player named in it (shared links);
   // otherwise keep your own skin.
@@ -1776,6 +1826,7 @@
     .then((had) => (had ? null : loadData(DEMO_SKIN).then((d) => useSkin(d, 'Chinny', true)))).catch(() => render())
     .then(() => (linked ? applyLook(linked, true) : null))
     .then(() => applyPrefs(localPrefs(), !linked))
+    .then(() => { if (BOOT_WEAR.length) putOn(BOOT_WEAR); })
     .finally(() => { booted = true; if (linked) syncUrl(); else noteLook(); }); // a plain visit keeps a clean address until something changes
   window.GoodApp.linked = !!(linked && linked.u);
   window.GoodApp.linkedLook = !!linked;

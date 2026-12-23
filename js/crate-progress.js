@@ -53,7 +53,9 @@
     for (const c of grid.children) {
       const k = owned.get(c.dataset.id) || 0;
       c.className = `gp-card${k ? '' : ' gp-miss'}`;
-      c.querySelector('em').textContent = k ? (k > 1 ? `OWNED ×${k}` : 'OWNED') : 'MISSING';
+      const em = c.querySelector('em'), it = items.find((x) => x.id === c.dataset.id), wear = k && window.GoodItems && GoodItems.wearHref(it);
+      em.textContent = k ? (k > 1 ? `OWNED ×${k}` : 'OWNED') : 'MISSING';
+      if (wear) { const a = document.createElement('a'); a.href = wear; a.textContent = 'WEAR →'; a.style.color = 'inherit'; em.append(document.createElement('br'), a); }
     }
   }
 

@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="good.css?v=3">
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=27">
   <link rel="stylesheet" href="crate.css?v=8">
 </head>
 <body class="cr-page">
@@ -63,6 +63,7 @@
         <button type="button" class="cr-open mono" id="open" disabled>OPEN THE CRATE</button>
         <a class="cr-link mono" href="account" id="inv">MY INVENTORY® →</a>
         <a class="cr-link mono" href="#how">HOW IT WORKS</a>
+        <a class="cr-link mono" href="crates#compare">COMPARE CRATES →</a>
       </div>
       <p class="cr-wallet mono" id="wallet" aria-live="polite">&nbsp;</p>
       <p class="cr-timer mono" data-coin-timer></p>
@@ -88,11 +89,17 @@
       <p class="cr-meta mono" id="gotMeta"></p>
       <div class="cr-drop-actions">
         <button type="button" class="cr-open mono" id="again">OPEN ANOTHER</button>
-        <a class="cr-link mono" href="./">WEAR IT IN MAKER® →</a>
+        <a class="cr-link mono" id="wear" href="./">WEAR IT IN MAKER® →</a>
       </div>
     </div>
   </section>
   </div>
+
+  <section class="cr-contents">
+    <header class="cr-bar"><h2 class="mono">CONTAINS</h2><span class="mono" id="odds">ODDS PER CRATE</span></header>
+    <div class="cr-row" id="contents"></div>
+    <p class="cr-fine mono">5 GOOD® COINS A CRATE. A PIECE YOU ALREADY HAVE REFUNDS 2. EVERY ROLL IS SERIALIZED AND GOES TO MY INVENTORY® ON YOUR ACCOUNT PAGE. OWN ONE TO WEAR IT IN MAKER®. THE I'M SOWWY PIECES COME FROM A GOLD ROLL: 4% OF CRATES ROLL GOLD, THEN ROLL AGAIN BETWEEN THE GOODIE® (20%) AND THE TWO SHIRTS (40% EACH).</p>
+  </section>
 
   <section class="cr-how" id="how" aria-labelledby="howTitle">
     <header class="cr-bar"><h2 class="mono" id="howTitle">HOW IT WORKS</h2><span class="mono">5 STEPS</span></header>
@@ -105,21 +112,16 @@
     </ol>
   </section>
 
-  <section class="cr-contents">
-    <header class="cr-bar"><h2 class="mono">CONTAINS</h2><span class="mono" id="odds">ODDS PER CRATE</span></header>
-    <div class="cr-row" id="contents"></div>
-    <p class="cr-fine mono">5 GOOD® COINS A CRATE. A PIECE YOU ALREADY HAVE REFUNDS 2. EVERY ROLL IS SERIALIZED AND GOES TO MY INVENTORY® ON YOUR ACCOUNT PAGE. OWN ONE TO WEAR IT IN MAKER®. THE I'M SOWWY PIECES COME FROM A GOLD ROLL: 4% OF CRATES ROLL GOLD, THEN ROLL AGAIN BETWEEN THE GOODIE® (20%) AND THE TWO SHIRTS (40% EACH).</p>
-  </section>
 </main>
 
 <footer class="site-foot mono"><nav class="foot-nav" aria-label="More"><a href="colors">COLORS®</a><a href="study">STUDY®</a><a href="collaborations">COLLABORATIONS®</a><a href="privacy">PRIVACY</a></nav><p>© 2026 GOOD®. All rights reserved.</p></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js"></script>
-<script src="js/gooditems.js?v=7"></script>
+<script src="js/gooditems.js?v=8"></script>
 <script src="js/crate.js?v=1"></script>
-<script src="js/crate-shop.js?v=7"></script>
-<script src="js/crate-progress.js?v=4" data-crate="1"></script>
+<script src="js/crate-shop.js?v=8"></script>
+<script src="js/crate-progress.js?v=5" data-crate="1"></script>
 <script src="js/coin-timer.js?v=2"></script>
-<script src="js/nav.js?v=13"></script>
+<script src="js/nav.js?v=14"></script>
 </body>
 </html>

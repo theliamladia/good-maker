@@ -17,12 +17,13 @@
     return j;
   };
   let toastT;
-  function toast(msg, link) {
+  function toast(msg, link, act) {
     const t = $('acctToast'); t.textContent = msg; t.hidden = false;
     if (/GOOD® COINS/.test(msg)) { const c = document.createElement('span'); c.className = 'coin'; c.setAttribute('aria-hidden', 'true'); t.prepend(c); }
     // A next step to tap (e.g. OPEN A CRATE after earning coins): the toast stays up longer.
     if (link) { const a = document.createElement('a'); a.className = 'acct-toast-go'; a.href = link.href; a.textContent = link.text; t.append(' · ', a); }
-    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, link ? 6000 : 2600);
+    if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'acct-toast-go'; b.textContent = act.text; b.onclick = () => { t.hidden = true; act.run(); }; t.append(' · ', b); }
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, act ? 9000 : link ? 6000 : 2600);
   }
   function draw() {
     window.GoodNav?.update(me);
@@ -81,6 +82,11 @@
   // ---------- Wardrobe ----------
   // Signed out: say why before going to sign in (the fit stays: MAKER® remembers it in this browser).
   const toSignIn = (why) => { toast(why); setTimeout(() => { location.href = 'account'; }, 1800); };
+  async function nameFit(id) {
+    const title = await GoodUI.ask({ title: 'NAME THIS FIT', label: 'UP TO 32 CHARACTERS. IT SHOWS IN YOUR WARDROBE AND ON YOUR PROFILE.', value: '', max: 32 });
+    if (!title) return;
+    try { const j = await post('api/me', { action: 'title', id, title }); toast(`NAMED ${j.title}.`); } catch { toast('COULDN’T NAME IT. TRY AGAIN ON YOUR ACCOUNT PAGE.'); }
+  }
   $('saveLook').onclick = async () => {
     if (!me) { toSignIn('SIGN IN TO SAVE FITS AND EARN GOOD® COINS. TAKING YOU THERE…'); return; }
     try {
@@ -88,8 +94,10 @@
       if (j.daily) { me.daily = j.daily; drawDaily(); }
       if (j.duplicate) { toast('ALREADY IN YOUR WARDROBE.'); return; }
       me.coins = j.coins; draw();
-      if (j.earned) { toast(`SAVED TO YOUR WARDROBE. +${j.earned} GOOD® COINS`, { href: 'crates', text: 'OPEN A CRATE →' }); return; }
-      toast(j.capped ? 'SAVED. YOU’VE EARNED TODAY’S GOOD® COINS (4 FITS). BACK TOMORROW FOR MORE.' : 'SAVED TO YOUR WARDROBE.');
+      document.dispatchEvent(new CustomEvent('good:saved'));   // MY WARDROBE's count (js/wardrobe-drawer.js)
+      const name = j.item && window.GoodUI ? { text: 'NAME IT', run: () => nameFit(j.item.id) } : null;
+      if (j.earned) { toast(`SAVED TO YOUR WARDROBE. +${j.earned} GOOD® COINS`, { href: 'xmas#crateT', text: 'OPEN CRATE Nº004 →' }, name); return; }
+      toast(j.capped ? 'SAVED. YOU’VE EARNED TODAY’S GOOD® COINS (4 FITS). BACK TOMORROW FOR MORE.' : 'SAVED TO YOUR WARDROBE.', null, name);
     } catch (e) {
       toast(e.code === 'full' ? 'WARDROBE FULL (60). REMOVE ONE ON YOUR ACCOUNT PAGE.' : e.code === 'look' ? 'PUT ON A TOP OR BOTTOM FIRST.' : 'COULDN’T SAVE. TRY AGAIN.');
     }

@@ -67,25 +67,27 @@
     <a class="gd-go" href="#crateT">OPEN THE CRATE ↓</a>
   </section>
 
-  <section class="gd-block gd-tar" aria-labelledby="tarT">
-    <header class="gd-head"><h2 id="tarT">ON THE TARMAC®</h2><span>01</span></header>
-    <p class="gd-tag">EVERY ITEM IN DYNAMICS® I</p>
-    <p class="gd-tar-h">TARMAC<sup>®</sup></p>
-    <p class="gd-copy">Gate 14, 5:40 a.m., hood up, coffee in hand, nowhere to be until boarding. You dress for the seat, not the destination: soft essentials for the long way, and a few pieces that only make sense at thirty thousand feet.</p>
-    <p class="gd-tag gd-tar-story">THE COLOR STORY®</p>
-    <div class="gd-bars" aria-hidden="true"><i style="--c:#3a2560;flex:3"></i><i style="--c:#8f8b85;flex:2"></i><i style="--c:#f1f0ea;flex:2"></i><i style="--c:#c9b38c;flex:2"></i><i style="--c:#5e6873;flex:2"></i><i style="--c:#131416;flex:2"></i><i style="--c:#eef0f2;flex:1.4"></i><i style="--c:#ffd200;flex:.5"></i><i style="--c:#0000ff;flex:.5"></i></div>
-  </section>
-
-  <section class="gd-block" aria-labelledby="looksT">
-    <header class="gd-head"><h2 id="looksT">THE LOOKS</h2><span>02</span></header>
-    <p class="gd-tag gd-sub">TARMAC®</p>
-    <div class="gd-looks" id="tarLooks"></div>
-    <p class="gd-tag gd-sub">DYNAMICS®</p>
-    <div class="gd-looks" id="looks"></div>
+  <section class="gd-block gd-crate" aria-labelledby="crateT">
+    <header class="gd-head"><h2 id="crateT">THE CRATE</h2><span>01</span></header>
+    <div class="gd-crate-row">
+      <figure class="gd-box">
+        <canvas id="crate3d" aria-label="GOOD® CRATE Nº003 in 3D: a grey hard-shell carry-on with a yellow stripe and a luggage tag, lid lifted, the DYNAMICS® I pieces inside. Drag to turn."></canvas>
+        <figcaption class="gd-tag" id="crateHint">DRAG TO TURN</figcaption>
+      </figure>
+      <div class="gd-crate-copy">
+        <p class="gd-tag">GOOD® CRATE Nº003</p>
+        <p class="gd-chase-h">Pack light. Open it at the gate.</p>
+        <p class="gd-copy">One carry-on, every piece in DYNAMICS® I inside. 5 GOOD® COINS to open; what comes out is numbered and yours to wear in MAKER®.</p>
+        <button type="button" class="gd-open" id="open" disabled>OPEN THE CRATE</button>
+        <p class="gd-wallet" id="wallet" aria-live="polite">&nbsp;</p>
+        <p class="gd-wallet" data-coin-timer></p>
+        <p class="gd-wallet"><a href="/crates#compare">COMPARE CRATES →</a></p>
+      </div>
+    </div>
   </section>
 
   <section class="gd-block" aria-labelledby="piecesT">
-    <header class="gd-head"><h2 id="piecesT">THE ITEMS</h2><span>03</span></header>
+    <header class="gd-head"><h2 id="piecesT">THE ITEMS</h2><span>02</span></header>
     <p class="gd-tag gd-sub" id="itemsCount">EVERY PIECE IN THE CRATE · ODDS PER CRATE</p>
     <p class="gd-tag gd-sub">TARMAC®</p>
     <div class="gd-items" id="itemsTar"></div>
@@ -93,6 +95,12 @@
     <div class="gd-items" id="itemsDyn"></div>
     <p class="gd-tag gd-sub">THE CHASE</p>
     <div class="gd-items" id="itemsChase"></div>
+  </section>
+
+  <section class="gd-block" aria-labelledby="oddsT">
+    <header class="gd-head"><h2 id="oddsT">THE ODDS</h2><span>03</span></header>
+    <table class="gd-table gd-odds"><thead><tr><th scope="col">TIER</th><th scope="col">WHAT'S IN IT</th><th scope="col">ODDS PER CRATE</th></tr></thead><tbody id="odds"></tbody></table>
+    <p class="gd-copy gd-fine">5 GOOD® COINS a crate. Every pull is serialized and goes to MY INVENTORY®; own one to wear it in MAKER®. A piece you already have refunds 2 GOOD® COINS.</p>
   </section>
 
   <section class="gd-block gd-chase" aria-labelledby="chaseT">
@@ -117,28 +125,21 @@
     </div>
   </section>
 
-  <section class="gd-block" aria-labelledby="oddsT">
-    <header class="gd-head"><h2 id="oddsT">THE ODDS</h2><span>05</span></header>
-    <table class="gd-table gd-odds"><thead><tr><th scope="col">TIER</th><th scope="col">WHAT'S IN IT</th><th scope="col">ODDS PER CRATE</th></tr></thead><tbody id="odds"></tbody></table>
-    <p class="gd-copy gd-fine">5 GOOD® COINS a crate. Every pull is serialized and goes to MY INVENTORY®; own one to wear it in MAKER®. A piece you already have refunds 2 GOOD® COINS.</p>
+  <section class="gd-block gd-tar" aria-labelledby="tarT">
+    <header class="gd-head"><h2 id="tarT">ON THE TARMAC®</h2><span>05</span></header>
+    <p class="gd-tag">EVERY ITEM IN DYNAMICS® I</p>
+    <p class="gd-tar-h">TARMAC<sup>®</sup></p>
+    <p class="gd-copy">Gate 14, 5:40 a.m., hood up, coffee in hand, nowhere to be until boarding. You dress for the seat, not the destination: soft essentials for the long way, and a few pieces that only make sense at thirty thousand feet.</p>
+    <p class="gd-tag gd-tar-story">THE COLOR STORY®</p>
+    <div class="gd-bars" aria-hidden="true"><i style="--c:#3a2560;flex:3"></i><i style="--c:#8f8b85;flex:2"></i><i style="--c:#f1f0ea;flex:2"></i><i style="--c:#c9b38c;flex:2"></i><i style="--c:#5e6873;flex:2"></i><i style="--c:#131416;flex:2"></i><i style="--c:#eef0f2;flex:1.4"></i><i style="--c:#ffd200;flex:.5"></i><i style="--c:#0000ff;flex:.5"></i></div>
   </section>
 
-  <section class="gd-block gd-crate" aria-labelledby="crateT">
-    <header class="gd-head"><h2 id="crateT">THE CRATE</h2><span>06</span></header>
-    <div class="gd-crate-row">
-      <figure class="gd-box">
-        <canvas id="crate3d" aria-label="GOOD® CRATE Nº003 in 3D: a grey hard-shell carry-on with a yellow stripe and a luggage tag, lid lifted, the DYNAMICS® I pieces inside. Drag to turn."></canvas>
-        <figcaption class="gd-tag" id="crateHint">DRAG TO TURN</figcaption>
-      </figure>
-      <div class="gd-crate-copy">
-        <p class="gd-tag">GOOD® CRATE Nº003</p>
-        <p class="gd-chase-h">Pack light. Open it at the gate.</p>
-        <p class="gd-copy">One carry-on, every piece in DYNAMICS® I inside. 5 GOOD® COINS to open; what comes out is numbered and yours to wear in MAKER®.</p>
-        <button type="button" class="gd-open" id="open" disabled>OPEN THE CRATE</button>
-        <p class="gd-wallet" id="wallet" aria-live="polite">&nbsp;</p>
-        <p class="gd-wallet" data-coin-timer></p>
-      </div>
-    </div>
+  <section class="gd-block" aria-labelledby="looksT">
+    <header class="gd-head"><h2 id="looksT">THE LOOKS</h2><span>06</span></header>
+    <p class="gd-tag gd-sub">TARMAC®</p>
+    <div class="gd-looks" id="tarLooks"></div>
+    <p class="gd-tag gd-sub">DYNAMICS®</p>
+    <div class="gd-looks" id="looks"></div>
   </section>
 
   <section class="gd-block gd-co" aria-labelledby="coT">
@@ -186,7 +187,7 @@
         <p class="gd-copy" id="gotMeta"></p>
         <div class="gd-got-actions">
           <button type="button" class="gd-open" id="again">OPEN ANOTHER</button>
-          <a class="gd-go" href="/">WEAR IT IN MAKER® →</a>
+          <a class="gd-go" id="wear" href="/">WEAR IT IN MAKER® →</a>
         </div>
       </div>
     </div>
@@ -199,11 +200,11 @@
 <script src="/js/dynamics-lockup.js?v=1"></script>
 <script src="/js/dynamics.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js"></script>
-<script src="/js/gooditems.js?v=7"></script>
+<script src="/js/gooditems.js?v=8"></script>
 <script src="/js/dynamics-crate.js?v=1"></script>
-<script src="/js/dynamics-open.js?v=4"></script>
-<script src="/js/crate-progress.js?v=4" data-crate="3"></script>
+<script src="/js/dynamics-open.js?v=5"></script>
+<script src="/js/crate-progress.js?v=5" data-crate="3"></script>
 <script src="/js/coin-timer.js?v=2"></script>
-<script src="/js/nav.js?v=13"></script>
+<script src="/js/nav.js?v=14"></script>
 </body>
 </html>

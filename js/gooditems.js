@@ -75,11 +75,19 @@ window.GoodItems = (() => {
       flat(img, cv, item.bottom, item.accessory);
     } catch (e) { cv.classList.add('gi-fail'); throw e; } finally { cv.classList.remove('gi-wait'); }
   }
+  // The MAKER® link that puts a crate piece on, over the fit you already have (js/app.js, ?wear=).
+  // A piece's unlock is a MAKER® id, or a set of them; SAMPLE SALE pieces go by their own.
+  function wearHref(item) {
+    if (!item || item.id === 'golden-ticket') return null;
+    const ids = String(item.id).startsWith('hse-') ? [item.id] : [].concat(item.unlock || []);
+    return ids.length ? `/?wear=${ids.join(',')}` : null;
+  }
   // MY INVENTORY®: identical pieces stack into one card with the lowest serial on top.
   // A stack shows ×N; clicking it lists every serial in it, lowest first.
   // Latest unboxings first: by when each copy was pulled (a stack sits where its newest copy is).
   const serialNo = (s) => { const m = /(\d+)/.exec(s || ''); return m ? +m[1] : Infinity; };
-  function inventoryCards(inventory, items) {
+  // actions: your own (the account page) get WEAR and SELL.
+  function inventoryCards(inventory, items, { actions = false } = {}) {
     const stacks = new Map();
     const newest = [...inventory].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
     for (const e of newest) {
@@ -96,20 +104,29 @@ window.GoodItems = (() => {
       el.querySelector('.ac-piece').textContent = it.name;
       el.querySelector('.ac-cw').textContent = it.color;
       el.querySelector('.ac-serial').textContent = serials[0];
+      el.setAttribute('role', 'group');
       el.setAttribute('aria-label', n > 1 ? `${it.name} ${it.color}, ${n} copies, lowest serial ${serials[0]}` : `${it.name} ${it.color}, serial ${serials[0]}`);
       if (n > 1) {
-        const badge = document.createElement('span'); badge.className = 'ac-count mono'; badge.textContent = `×${n}`;
+        const badge = document.createElement('button'); badge.type = 'button'; badge.className = 'ac-count mono'; badge.textContent = `×${n}`;
+        badge.setAttribute('aria-label', `${n} copies: show every serial`);
         const list = document.createElement('div'); list.className = 'ac-serials mono'; list.hidden = true;
         for (const sr of serials) { const b = document.createElement('span'); b.textContent = sr; list.append(b); }
         el.append(badge, list);
-        el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-expanded', 'false');
-        const toggle = () => { list.hidden = !list.hidden; el.classList.toggle('open', !list.hidden); el.setAttribute('aria-expanded', String(!list.hidden)); };
-        el.addEventListener('click', toggle);
-        el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+        badge.setAttribute('aria-expanded', 'false');
+        const toggle = () => { list.hidden = !list.hidden; el.classList.toggle('open', !list.hidden); badge.setAttribute('aria-expanded', String(!list.hidden)); };
+        el.addEventListener('click', (ev) => { if (!ev.target.closest('a')) toggle(); });
+      }
+      if (actions) {
+        const row = document.createElement('div'); row.className = 'ac-do mono';
+        const go = (text, href, what) => { const a = document.createElement('a'); a.href = href; a.textContent = text; a.setAttribute('aria-label', what); row.append(a); };
+        const wear = wearHref(it), sells = id !== 'golden-ticket' && serials.some((s) => s !== 'GD-999');
+        if (wear) go('WEAR', wear, `Wear ${it.name} ${it.color} in MAKER®`);
+        if (sells) go('SELL', `/market?sell=${encodeURIComponent(id)}#sell`, `Sell ${it.name} ${it.color} on MARKET®`);
+        if (row.children.length) el.append(row);
       }
       if (items[id]) draw(it, el.querySelector('canvas')).catch(() => {});
       return el;
     });
   }
-  return { locked, hem, flat, ticket, draw, inventoryCards };
+  return { locked, hem, flat, ticket, draw, wearHref, inventoryCards };
 })();

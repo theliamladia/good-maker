@@ -118,7 +118,7 @@
     $('iCount').textContent = `${inventory.length} ${inventory.length === 1 ? 'PIECE' : 'PIECES'}`;
     $('iEmpty').hidden = inventory.length > 0;
     $('invReset').hidden = !(me && me.owner && inventory.some((e) => e.serial !== 'GD-999'));
-    $('inv').replaceChildren(...GoodItems.inventoryCards(inventory, crateItems));
+    $('inv').replaceChildren(...GoodItems.inventoryCards(inventory, crateItems, { actions: true }));
     syncInv = more($('iMore'), $('inv'), 12, 'PIECES'); syncInv();
   }
 

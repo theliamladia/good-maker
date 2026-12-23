@@ -58,7 +58,7 @@
   // shows; the rest open on demand. Pieces are drawn flat to canvas (js/gooditems.js).
   const serialNo = (s) => (s === OWNERS_SET ? Infinity : (/(\d+)/.exec(s || '') || [0, Infinity])[1] * 1);
   const serialText = (s) => (s === OWNERS_SET ? `${s} · OWNER’S SET` : s);
-  function inventory(list, items) {
+  function inventory(list, items, own) {
     const stacks = new Map();
     for (const e of [...list].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))) {
       if (!stacks.has(e.item)) stacks.set(e.item, []);
@@ -87,6 +87,13 @@
         b.setAttribute('aria-label', `${n} copies: show every serial`);
         b.onclick = () => { list.hidden = !list.hidden; b.setAttribute('aria-expanded', String(!list.hidden)); b.textContent = list.hidden ? `×${n} · SERIALS` : `×${n} · HIDE`; ser.hidden = !list.hidden; };
         cap.append(b, list);
+      }
+      const wear = own && GoodItems.wearHref(it);
+      if (wear) {   // your own profile: put it on, or list it
+        const row = el('span', 'pf-do mono');
+        const a = el('a', null, 'WEAR →'); a.href = wear; row.append(a);
+        if (serials.some((s) => s !== OWNERS_SET)) { const b = el('a', null, 'SELL →'); b.href = `/market?sell=${encodeURIComponent(id)}#sell`; row.append(b); }
+        cap.append(row);
       }
       fig.setAttribute('aria-label', `${it.name} ${it.color}${n > 1 ? `, ${n} copies` : ''}, serial ${serials[0]}`);
       if (items[id]) GoodItems.draw(it, cv).catch(() => {});
@@ -128,7 +135,7 @@
     const items = Object.fromEntries((c.items || []).map((i) => [i.id, i]));
     $('iCount').textContent = `${p.inventory.length} ${p.inventory.length === 1 ? 'PIECE' : 'PIECES'}`;
     $('iEmpty').hidden = p.inventory.length > 0;
-    $('inv').replaceChildren(...inventory(p.inventory, items));
+    $('inv').replaceChildren(...inventory(p.inventory, items, mine));
     more($('iMore'), $('inv'), PIECES_FIRST, 'PIECES');
 
     // Home skin and fits (each fit drawn on their home skin)

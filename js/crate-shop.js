@@ -88,6 +88,8 @@
     const fig = $('gotFig'); fig.className = `cr-got-fig${item.bottom ? ' cr-fig-b' : ''}${roll.item === 'golden-ticket' ? ' cr-fig-t' : ''}`;
     GoodItems.draw(item, fig).catch(() => {});
     $('gotName').innerHTML = ''; $('gotName').append(item.name + ' ', Object.assign(document.createElement('span'), { textContent: item.color }));
+    $('wear').href = GoodItems.wearHref(item) || '/';   // this piece, on your fit
+    $('wear').hidden = !GoodItems.wearHref(item);
     $('gotSerial').textContent = roll.serial;
     $('gotMeta').innerHTML = `${TIER[roll.tier]} · ${pct(item.pct)} · ADDED TO MY INVENTORY®${roll.dup ? ` · YOU ALREADY HAD ONE: +${roll.refund} ${coin} REFUNDED` : ''}`;
     if ((j.achievements || []).length) $('gotMeta').innerHTML += j.achievements.map((a) => `<br><b class="cr-ach">★ ACHIEVEMENT UNLOCKED: ${a.name}</b>`).join('');

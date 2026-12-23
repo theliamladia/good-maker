@@ -30,7 +30,9 @@
     b.type = 'button'; b.className = `wd-open-btn mono ${cls}`; b.textContent = 'MY WARDROBE';
     b.onclick = open; where.append(b); triggers.push(b);
   }
-  const count = (n) => triggers.forEach((b) => { b.textContent = `MY WARDROBE · ${n}`; });
+  let saved = 0;
+  document.addEventListener('good:saved', () => count(saved + 1));
+  const count = (n) => { saved = n; triggers.forEach((b) => { b.textContent = `MY WARDROBE · ${n}`; }); };
 
   async function open() {
     sheet.hidden = false; document.body.classList.add('wd-open');

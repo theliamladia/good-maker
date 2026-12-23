@@ -30,6 +30,26 @@
   matchMedia('(min-width: 701px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 
+// SKIP: the first Tab on a page offers a way past the header (on MAKER®, straight to the pieces).
+(() => {
+  const main = document.querySelector('main'); if (!main) return;
+  const css = document.createElement('style');
+  css.textContent = `.nav-skip { position: fixed; top: 10px; left: 10px; z-index: 2000; padding: 14px 18px; background: #fff; color: #0000ff !important; border: 1px solid #0000ff; text-decoration: none;
+    font: 700 0.72rem var(--font-mono, 'Space Mono', monospace); letter-spacing: 0.16em; transform: translateY(-200%); }
+    .nav-skip:focus { transform: none; outline: none; } main:focus { outline: none; }`;
+  document.head.append(css);
+  const a = document.createElement('a'); a.className = 'nav-skip';
+  const maker = !!document.getElementById('outfits');
+  main.id ||= 'main'; if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+  a.href = `#${main.id}`; a.textContent = maker ? 'SKIP TO THE PIECES' : 'SKIP TO CONTENT';
+  a.onclick = (e) => {
+    e.preventDefault();
+    const to = (maker && document.querySelector('#outfits .outfit[tabindex="0"]')) || main;
+    to.focus({ preventScroll: !maker }); if (!maker) main.scrollIntoView();
+  };
+  document.body.prepend(a);
+})();
+
 // The five places sit in the header, in this order, on every page: MAKER®, DROPS®, CRATES®, MARKET®,
 // CASINO®. The rest is under MORE ▾. The phone menu lists every link (the originals stay in the nav
 // and only hide above 700px).

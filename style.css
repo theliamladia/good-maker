@@ -180,7 +180,9 @@ a.collab-tag:hover, a.collab-tag:focus-visible { background: #0000ff; }
   transition: transform 0.15s, border-color 0.15s, background 0.15s;
 }
 .upload:hover, .upload.over { transform: translateY(-1px); border-color: var(--blue); background: #fff; }
-.upload input { display: none; }
+.upload { position: relative; }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }   /* there for the keyboard */
+.upload:focus-within { outline: 2px solid var(--good-blue); outline-offset: 3px; }
 .upload-text { display: flex; flex-direction: column; gap: 2px; }
 .upload-text small { color: var(--ink-soft); font-size: 0.69rem; letter-spacing: 0.06em; }
 #face {
@@ -1098,7 +1100,9 @@ body.st {
 .wardrobe-save span { opacity: 0.75; font-weight: 400; }
 .wardrobe-save:hover { background: #fff; color: var(--good-blue); }
 .acct-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 960; background: #fff; color: var(--good-blue); padding: 12px 20px; font-size: var(--label-size); font-weight: 700; letter-spacing: 0.16em; box-shadow: 0 10px 30px rgba(0, 0, 40, 0.35); }
+@media (max-width: 700px) { .acct-toast { width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; letter-spacing: 0.08em; line-height: 1.7; } }
 .acct-toast[hidden] { display: none; }
+button.acct-toast-go { border: 0; padding: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; pointer-events: auto; }
 .acct-toast-go { color: inherit; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 
 .st-member::after { content: ' ●'; color: var(--good-blue); }
@@ -1368,6 +1372,7 @@ body.fall .download-btn:disabled { background: rgba(255, 255, 255, 0.55); }
 .outfits .outfit[aria-pressed="true"] .outfit-name { color: var(--good-blue); }
 .outfits .new-tag { top: 8px; left: 8px; background: none; color: var(--good-blue); padding: 0; font-size: 0.6rem !important; letter-spacing: 0.18em; }
 /* locked: a padlock and the word, on a small white tag */
+.outfits .outfit:focus-visible { outline: 2px solid var(--good-blue); outline-offset: 3px; }
 .lock-tag { position: absolute; top: 7px; left: 7px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 5px; border: 0; border-radius: 999px; background: #fff; color: #0b1526;
   font-size: 0.56rem !important; font-weight: 700; letter-spacing: 0.1em; line-height: 1.2 !important; pointer-events: none; }
 .outfits .outfit .lock-tag { display: inline-flex; overflow-wrap: normal; white-space: nowrap; }

@@ -14,14 +14,14 @@
     const root = document.documentElement;
     if (!holds.length) {
       const bar = innerWidth - root.clientWidth;   // keep the page where it is when the scrollbar goes
-      root.style.overflow = 'hidden'; root.style.paddingRight = bar > 0 ? `${bar}px` : '';
+      document.body.style.overflow = 'hidden'; root.style.paddingRight = bar > 0 ? `${bar}px` : '';
     }
     holds.push(h);
     return () => {
       const i = holds.indexOf(h);
       if (i < 0) return;
       holds.splice(i, 1);
-      if (!holds.length) { root.style.overflow = ''; root.style.paddingRight = ''; }
+      if (!holds.length) { document.body.style.overflow = ''; root.style.paddingRight = ''; }
       if (h.prev && h.prev.isConnected && h.prev.focus) h.prev.focus({ preventScroll: true });
     };
   }

@@ -58,3 +58,26 @@
 .rl-casino-t > span { display: block; margin-top: 6px; line-height: 1.55; opacity: 0.75; }
 .rl-casino-go { flex: none; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.16em; color: #0000ff; }
 @media (max-width: 700px) { .rl-casino { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; } }
+
+/* CRATES® side by side */
+@media (min-width: 1101px) { .w-page .rl-crates { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#compare { scroll-margin-top: 72px; }
+.rl-cmp { width: 100%; border-collapse: collapse; }
+.rl-cmp th, .rl-cmp td { text-align: left; vertical-align: top; padding: 22px 24px 22px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+.rl-cmp thead th { padding-top: 0; font: 400 0.66rem var(--font-mono); letter-spacing: 0.18em; color: var(--mute); white-space: nowrap; }
+.rl-cmp tbody th span { display: block; margin-bottom: 6px; font-size: 0.66rem; letter-spacing: 0.18em; color: var(--mute); }
+.rl-cmp tbody th b { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.rl-cmp td.mono { font-size: 0.78rem; letter-spacing: 0.1em; white-space: nowrap; padding-top: 26px; }
+.rl-cmp-p { display: block; font-size: 0.95rem; line-height: 1.6; }
+.rl-cmp-go { text-align: right !important; padding-right: 0 !important; }
+.rl-cmp-go a { display: inline-flex; align-items: center; min-height: 44px; margin-top: -10px; color: var(--accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-underline-offset: 5px; white-space: nowrap; }
+.rl-cmp-note { margin: 20px 0 0; color: var(--mute); line-height: 1.6; }
+@media (max-width: 700px) {
+  .rl-cmp thead { display: none; }
+  .rl-cmp, .rl-cmp tbody, .rl-cmp tr, .rl-cmp th, .rl-cmp td { display: block; padding: 0; border: 0; }
+  .rl-cmp tr { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 4px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .rl-cmp tbody th, .rl-cmp td:nth-child(3), .rl-cmp td.rl-cmp-go { grid-column: 1 / -1; } .rl-cmp td:nth-child(3) { order: 1; } .rl-cmp td.rl-cmp-go { order: 2; }
+  .rl-cmp td, .rl-cmp td.mono { padding: 10px 0 0; }
+  .rl-cmp td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; margin-bottom: 2px; font: 400 0.62rem var(--font-mono); letter-spacing: 0.16em; color: var(--mute); }
+  .rl-cmp-go { text-align: left !important; } .rl-cmp-go a { margin: 0; }
+}
