@@ -838,6 +838,7 @@
       throw new Error(`SKIN MUST BE 64×64 OR 64×32 (GOT ${data.width}×${data.height}).`);
     }
     useSkin(data, name, false);
+    rememberSkin(data, name, false);
   }
 
   async function handleFile(file) {
@@ -851,6 +852,26 @@
     } finally {
       URL.revokeObjectURL(url);
     }
+  }
+
+  // Your skin stays put: the last one you loaded is kept in this browser (never sent anywhere), so
+  // coming back from another page or another day doesn't put the demo skin back on.
+  const SKIN_KEY = 'good:skin';
+  function rememberSkin(data, name, byName) {
+    try {
+      const c = document.createElement('canvas'); c.width = data.width; c.height = data.height;
+      c.getContext('2d').putImageData(data, 0, 0);
+      localStorage.setItem(SKIN_KEY, JSON.stringify({ png: c.toDataURL('image/png'), name: String(name).slice(0, 40), byName: !!byName }));
+    } catch { /* private mode, or full */ }
+  }
+  async function lastSkin() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null');
+      if (!s || !/^data:image\/png;base64,/.test(s.png)) return false;
+      useSkin(checkSkin(imageData(await loadImage(s.png))), s.name, false);
+      state.fromName = !!s.byName;
+      return true;
+    } catch { return false; }
   }
 
   // Username -> skin.
@@ -914,7 +935,9 @@
     showError('');
     $('userForm').classList.add('loading');
     try {
-      useSkin(await skinForName(name), name, false);
+      const data = await skinForName(name);
+      useSkin(data, name, false);
+      rememberSkin(data, name, true);
       state.fromName = true;
       syncUrl();
     } catch (err) {
@@ -1673,7 +1696,9 @@
   updateEraserButtons();
   setBody('classic');
   const linked = lookFromUrl();
-  const bootDone = loadData(DEMO_SKIN).then((d) => useSkin(d, 'Chinny', true)).catch(() => render())
+  // The skin you used last in this browser, else the demo (a shared link's player wins over both).
+  const bootDone = ((linked && linked.u) ? Promise.resolve(false) : lastSkin())
+    .then((had) => (had ? null : loadData(DEMO_SKIN).then((d) => useSkin(d, 'Chinny', true)))).catch(() => render())
     .then(() => (linked ? applyLook(linked, true) : null))
     .then(() => applyPrefs(localPrefs(), !linked))
     .finally(() => { booted = true; if (linked) syncUrl(); }); // a plain visit keeps a clean address until something changes

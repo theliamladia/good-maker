@@ -12,7 +12,7 @@
 .gp-line { max-width: 100%; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 8px 4px; }
 .gp-line b { font-weight: 700; }
 .gp-line u { text-underline-offset: 5px; }
-.gp-bar { display: block; width: min(320px, 80vw); height: 3px; margin: 6px auto 0; background: color-mix(in srgb, currentColor 22%, transparent); }
+.gp-bar { display: block; width: min(320px, 100%); height: 3px; margin: 6px auto 0; background: color-mix(in srgb, currentColor 22%, transparent); }
 .gp-bar i { display: block; height: 100%; background: currentColor; }
 .gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(104px, 100%), 1fr)); gap: 14px; width: 100%; max-width: 900px; margin: 22px auto 0; text-align: center; }
 .gp-grid[hidden] { display: none; }

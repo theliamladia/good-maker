@@ -17,8 +17,9 @@
   const phone = matchMedia('(max-width: 700px)');
   const set = (open) => {
     header.classList.toggle('nav-open', open);
-    // the menu scrolls (CSS), the page behind it doesn't
-    document.documentElement.style.overflow = open && phone.matches ? 'hidden' : '';
+    // The menu scrolls (CSS), the page behind it doesn't. Set on <body>, never on <html>: with <html>
+    // locked, body (overflow-x: hidden) becomes the scroller and the sticky header leaves the screen.
+    document.body.style.overflow = open && phone.matches ? 'hidden' : '';
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
   };
@@ -29,13 +30,14 @@
   matchMedia('(min-width: 701px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 
-// On white pages (body.w-page): MAKER®, DROPS® (with CRATES® and MARKET® under it, below) and
-// CASINO® in the header, the rest under MORE ▾. The phone menu still lists every link (the
-// originals stay in the nav).
+// The five places sit in the header, in this order, on every page: MAKER®, DROPS®, CRATES®, MARKET®,
+// CASINO®. The rest is under MORE ▾. The phone menu lists every link (the originals stay in the nav
+// and only hide above 700px).
 (() => {
-  const nav = document.querySelector('.w-page .site-nav');
+  const nav = document.querySelector('.site-nav');
   if (!nav) return;
-  const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
+  const white = !!nav.closest('.w-page');
+  const key = (a) => (a.getAttribute('href') || '').replace(/^(\.{0,2}\/)+/, '').replace(/\.html$/, '') || 'maker';
   const PRIMARY = ['maker', 'releases', 'crates', 'market', 'casino'];
   const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
   const acct = nav.querySelector('[data-acct]');
@@ -43,8 +45,29 @@
   for (const k of PRIMARY) { const a = links.find((l) => key(l) === k); if (a) { nav.insertBefore(a, at); at = a.nextSibling; } }
   const rest = links.filter((l) => !PRIMARY.includes(key(l)));
   if (!rest.length) return;
+  const css = document.createElement('style');
+  css.textContent = `@media (min-width: 701px) { .site-nav .nav-link.nav-more-sec { display: none; } }`;
+  // White pages have MORE ▾ in white.css; the coloured pages (crates, FALL®, Q&G®) take it from here,
+  // on their own ground.
+  if (!white) {
+    const bg = (() => { for (let e = nav; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; } return '#0000ff'; })();
+    css.textContent += `.nav-more { position: relative; display: flex; align-items: center; }
+      .nav-more > button { all: unset; cursor: pointer; white-space: nowrap; }
+      .nav-more > button:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+      .nav-more-menu { position: absolute; top: calc(100% + 10px); right: -18px; min-width: 240px; display: none; flex-direction: column; padding: 8px 0; z-index: 1000;
+        background: ${bg}; color: #fff; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 18px 44px rgba(0,0,40,.3); }
+      .nav-more.open .nav-more-menu { display: flex; }
+      .nav-more-menu a { padding: 10px 18px; color: inherit; text-decoration: none; font: 700 0.68rem var(--font-mono, 'Space Mono', monospace); letter-spacing: 0.2em; }
+      .nav-more-menu a:hover, .nav-more-menu a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
+      .nav-more-menu a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+      @media (max-width: 700px) { .nav-more { display: none; } }
+      @media (min-width: 701px) and (max-width: 900px) { .site-header { gap: 16px; padding-left: 20px; padding-right: 20px; } .site-nav { gap: 14px; margin-right: 0; }
+        .site-nav .nav-link { font-size: 0.68rem; letter-spacing: 0.06em; } .site-nav .nav-acct .na-coins, .site-nav .nav-chip { display: none; } }`;
+  }
+  document.head.append(css);
   const more = document.createElement('div'); more.className = 'nav-more';
   const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'MORE ▾';
+  if (!white) btn.className = 'nav-link mono';
   btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-haspopup', 'true');
   const menu = document.createElement('div'); menu.className = 'nav-more-menu';
   for (const l of rest) {
@@ -65,60 +88,6 @@
     const items = [...menu.querySelectorAll('a')], i = items.indexOf(document.activeElement);
     e.preventDefault(); set(true);
     items[e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length : i) - 1].focus();
-  });
-})();
-
-// DROPS® (it goes to /releases) holds CRATES® and MARKET®: point at it, tab into it, or tap it once
-// on a touch screen, and the two open under it. Desktop only: the phone menu keeps every link flat
-// (the originals stay in the nav and only hide above 700px).
-(() => {
-  const nav = document.querySelector('.site-nav');
-  if (!nav) return;
-  const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
-  const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
-  const drops = links.find((l) => key(l) === 'releases');
-  const subs = links.filter((l) => key(l) === 'crates' || key(l) === 'market');
-  if (!drops || !subs.length) return;
-  const white = !!document.querySelector('.w-page');
-  const bg = (() => { for (let e = nav; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; } return '#0000ff'; })();
-  const css = document.createElement('style');
-  css.textContent = `.nav-drop { position: relative; display: flex; align-items: center; }
-    .nav-drop > .nav-link { white-space: nowrap; }
-    .nav-drop-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); min-width: 190px; display: none; flex-direction: column; z-index: 1000; }
-    .nav-drop-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
-    .nav-drop:hover .nav-drop-menu, .nav-drop:focus-within .nav-drop-menu, .nav-drop.open .nav-drop-menu { display: flex; }
-    .nav-drop.shut .nav-drop-menu { display: none; }
-    ${white ? '.w-page .nav-drop-menu.nav-more-menu { right: auto; top: calc(100% - 2px); }'
-      : `.nav-drop-menu { padding: 8px 0; margin-top: 6px; background: ${bg}; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 18px 44px rgba(0,0,40,.3); }
-    .site-nav .nav-drop-menu a.nav-link { padding: 10px 18px; white-space: nowrap; }
-    .site-nav .nav-drop-menu a.nav-link[aria-current="page"] { border-bottom-color: transparent; text-decoration: underline; text-underline-offset: 4px; }`}
-    @media (min-width: 701px) { .site-nav .nav-grouped { display: none !important; } }
-    @media (max-width: 700px) { .nav-drop { display: none !important; } }`;
-  document.head.append(css);
-  const wrap = document.createElement('div'); wrap.className = 'nav-drop';
-  const top = drops.cloneNode(true); top.setAttribute('aria-haspopup', 'true'); top.setAttribute('aria-expanded', 'false');
-  const here = [drops, ...subs].some((l) => l.hasAttribute('aria-current'));
-  if (here) top.setAttribute('aria-current', 'page'); else top.removeAttribute('aria-current');
-  const menu = document.createElement('div'); menu.className = 'nav-drop-menu' + (white ? ' nav-more-menu' : '');
-  for (const l of subs) {
-    const c = white ? document.createElement('a') : l.cloneNode(true);
-    if (white) { c.href = l.getAttribute('href'); c.textContent = l.textContent; if (l.hasAttribute('aria-current')) c.setAttribute('aria-current', 'page'); }
-    menu.append(c);
-  }
-  wrap.append(top, menu);
-  nav.insertBefore(wrap, drops);
-  [drops, ...subs].forEach((l) => l.classList.add('nav-grouped'));
-  const set = (o) => { wrap.classList.toggle('open', o); top.setAttribute('aria-expanded', String(o)); };
-  wrap.addEventListener('mouseenter', () => { wrap.classList.remove('shut'); top.setAttribute('aria-expanded', 'true'); });
-  wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) { wrap.classList.remove('shut'); set(false); } });
-  wrap.addEventListener('mouseleave', () => set(false));
-  // A touch screen has no hover: the first tap opens the two, the second goes to DROPS®.
-  top.addEventListener('click', (e) => { if (matchMedia('(hover: none)').matches && !wrap.classList.contains('open')) { e.preventDefault(); set(true); } });
-  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) set(false); });
-  wrap.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { set(false); wrap.classList.add('shut'); top.focus(); }
-    if (e.key === 'ArrowDown') { e.preventDefault(); wrap.classList.remove('shut'); set(true); const a = [...menu.querySelectorAll('a')]; (a[a.indexOf(document.activeElement) + 1] || a[0]).focus(); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); const a = [...menu.querySelectorAll('a')], i = a.indexOf(document.activeElement); (i > 0 ? a[i - 1] : top).focus(); }
   });
 })();
 

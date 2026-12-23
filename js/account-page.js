@@ -206,7 +206,9 @@
     try { await post('api/auth', { action: 'request', email: $('email').value }); $('msg').textContent = 'CHECK YOUR EMAIL. NOT THERE? PLEASE CHECK YOUR SPAM FOLDER. THE LINK WORKS FOR 15 MINUTES.'; }
     catch (err) { $('msg').textContent = err.code === 'email_not_configured' ? 'SIGN-IN OPENS SOON.' : err.code === 'email' ? 'THAT EMAIL DOESN’T LOOK RIGHT.' : err.code === 'slow_down' ? 'SLOW DOWN. TRY AGAIN IN A MINUTE.' : 'COULDN’T SEND. TRY AGAIN.'; }
   };
-  $('signout').onclick = async () => { await post('api/auth', { action: 'logout' }).catch(() => {}); me = null; render(); };
+  // MAKER® keeps the last skin you loaded in this browser (js/app.js); it leaves with you.
+  const forgetSkin = () => { try { localStorage.removeItem('good:skin'); } catch { /* private mode */ } };
+  $('signout').onclick = async () => { await post('api/auth', { action: 'logout' }).catch(() => {}); forgetSkin(); me = null; render(); };
   $('rename').onclick = async () => {
     const n = await GoodUI.ask({ title: 'CHANGE YOUR NAME', body: 'It’s on your comments, and it’s your profile link.', label: '2 TO 16 LETTERS OR NUMBERS', value: me.name, max: 16 });
     if (!n || n === me.name) return;
@@ -214,7 +216,7 @@
   };
   $('delete').onclick = async () => {
     if (!(await GoodUI.confirm({ title: 'DELETE YOUR ACCOUNT?', body: 'Your GOOD® account, home skin, wardrobe and GOOD® COINS go for good. This can’t be undone.', ok: 'DELETE FOREVER', danger: true }))) return;
-    try { await post('api/me', { action: 'delete' }); }
+    try { await post('api/me', { action: 'delete' }); forgetSkin(); }
     catch { toast('COULDN’T DELETE. TRY AGAIN.'); return; }   // still signed in: the account is still there
     me = null; render(); toast('ACCOUNT DELETED.');
   };
