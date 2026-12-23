@@ -30,13 +30,13 @@
 })();
 
 // On white pages (body.w-page): MAKER®, DROPS® (with CRATES® and MARKET® under it, below) and
-// UBIQUITY® in the header, the rest under MORE ▾. The phone menu still lists every link (the
+// CASINO® in the header, the rest under MORE ▾. The phone menu still lists every link (the
 // originals stay in the nav).
 (() => {
   const nav = document.querySelector('.w-page .site-nav');
   if (!nav) return;
   const key = (a) => (a.getAttribute('href') || '').replace(/^\.?\//, '').replace(/\.html$/, '') || 'maker';
-  const PRIMARY = ['maker', 'releases', 'crates', 'market', 'ubiquity'];
+  const PRIMARY = ['maker', 'releases', 'crates', 'market', 'casino'];
   const links = [...nav.querySelectorAll('a.nav-link:not([data-acct])')];
   const acct = nav.querySelector('[data-acct]');
   let at = nav.firstChild;
@@ -167,40 +167,21 @@
   (window.__goodMe ||= fetch('/api/me').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null }))).then((j) => update(j.user));
 })();
 
-// GOOD® CASINO: a chip in the bottom-left corner of every page (not on /casino itself, not over
-// MAKER®'s phone sheet). Its styles come with it, so no page needs new CSS.
+// GOOD® CASINO: its chip sits beside the word in the header and the phone menu, so people see it's
+// there without it floating over what they're reading.
 (() => {
-  if (/^\/casino/.test(location.pathname) || document.querySelector('.casino-chip')) return;
+  const links = [...document.querySelectorAll('.site-nav a, .st-nav a')].filter((a) => /^\/?(\.\.\/)?casino$/.test(a.getAttribute('href') || ''));
+  if (!links.length) return;
   const css = document.createElement('style');
-  css.textContent = `.casino-chip { position: fixed; left: 22px; bottom: 22px; z-index: 440; width: 52px; height: 52px; display: block; border-radius: 50%;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 60, 0.35)); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .casino-chip:hover, .casino-chip:focus-visible { transform: rotate(45deg) scale(1.06); }
-    .casino-chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-    .casino-chip svg { width: 100%; height: 100%; display: block; }
-    @media (max-width: 700px) { .casino-chip { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 44px; height: 44px; transition: transform 0.3s, opacity 0.3s; }
-      body > .casino-chip.cc-away { transform: translateY(90px); opacity: 0; pointer-events: none; }
-      body:not(.m-maker) { padding-bottom: 68px; }
-      .m-stage > .casino-chip { position: absolute; left: 12px; bottom: 30px; width: 50px; height: 50px; } body.m-maker.m-open .m-stage > .casino-chip { width: 40px; height: 40px; bottom: 26px; } }
-    @media (min-width: 701px) and (max-height: 500px) { body.m-maker > .casino-chip { display: none; } }   /* phone landscape: MAKER®'s worn pieces sit there */
-    @media print { .casino-chip { display: none; } }`;
+  css.textContent = '.nav-chip { display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -3px; }'
+    + ' .nav-chip svg { width: 100%; height: 100%; display: block; } @media (max-width: 700px) { .nav-chip { width: 18px; height: 18px; vertical-align: -4px; } }';
   document.head.append(css);
-  const a = document.createElement('a');
-  a.className = 'casino-chip'; a.href = '/casino'; a.setAttribute('aria-label', 'GOOD® CASINO'); a.title = 'GOOD® CASINO';
-  a.innerHTML = window.GoodChip || (window.GoodChip = '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#fff"/>'
+  const CHIP = '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#fff"/>'
     + '<circle cx="28" cy="28" r="22" fill="none" stroke="#0000ff" stroke-width="6" stroke-dasharray="5.76 5.76"/>'
     + '<circle cx="28" cy="28" r="14" fill="#0000ff"/>'
-    + '<path d="M28 19c3 4 8 6 8 10.5 0 2.6-2 4.4-4.3 4.4-1.4 0-2.5-.6-3.1-1.5.3 2 1 3.4 2.2 4.6h-5.6c1.2-1.2 1.9-2.6 2.2-4.6-.6.9-1.7 1.5-3.1 1.5-2.3 0-4.3-1.8-4.3-4.4C20 25 25 23 28 19z" fill="#fff"/></svg>');
-  // MAKER® on a phone: on the stage, across from the download button, not over the piece sheet.
-  const phone = matchMedia('(max-width: 700px)');
-  const place = () => { const st = phone.matches && document.querySelector('.m-stage'); (st || document.body).append(a); };
-  place(); addEventListener('load', place); phone.addEventListener('change', place);
-  // Phones (every page but MAKER®, where it sits on the stage): it steps aside while you scroll
-  // down and comes back when you scroll up or reach the end, so it never sits on what you're reading.
-  let lastY = scrollY;
-  addEventListener('scroll', () => {
-    const y = scrollY, end = y + innerHeight >= document.documentElement.scrollHeight - 4;
-    if (Math.abs(y - lastY) < 6 && !end) return;
-    a.classList.toggle('cc-away', phone.matches && y > 80 && y > lastY && !end);
-    lastY = y;
-  }, { passive: true });
+    + '<path d="M28 19c3 4 8 6 8 10.5 0 2.6-2 4.4-4.3 4.4-1.4 0-2.5-.6-3.1-1.5.3 2 1 3.4 2.2 4.6h-5.6c1.2-1.2 1.9-2.6 2.2-4.6-.6.9-1.7 1.5-3.1 1.5-2.3 0-4.3-1.8-4.3-4.4C20 25 25 23 28 19z" fill="#fff"/></svg>';
+  for (const a of links) {
+    const i = document.createElement('span'); i.className = 'nav-chip'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = CHIP;
+    a.prepend(i);
+  }
 })();

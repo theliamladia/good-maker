@@ -113,8 +113,6 @@ body.w-page ::selection { background: var(--accent); color: #fff; }
 .w-page .co-crates a { border-color: var(--line-strong); color: var(--fg); }
 .w-page .co-crates a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-/* The casino chip sits on white now: a softer shadow */
-.w-page .casino-chip { filter: drop-shadow(0 6px 14px rgba(0, 0, 60, 0.18)); }
 
 /* A page header with an action on the right */
 .w-page .w-ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }

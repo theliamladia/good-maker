@@ -130,4 +130,3 @@ canvas.gi-wait { animation: xm-pulse 1.4s ease-in-out infinite; }
   .xm-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .xm-foot { flex-direction: column; gap: 8px; }
 }
-body.intro .casino-chip { display: none; }   /* not over the sleigh */

@@ -11,7 +11,6 @@ const ACH = require('./_achievements');
 const { isOwner, tagsOf, currentUser } = require('./_account');
 const { forLooks } = require('./_private');
 const HOUSE = require('./_house');
-const GRADE = require('./_grade');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -30,7 +29,7 @@ module.exports = async function handler(req, res) {
       res.setHeader('Content-Type', 'image/png'); res.status(200).send(Buffer.from(b64, 'base64')); return;
     }
     const achievements = (await ACH.list(uid)).filter((a) => a.earned).map(({ id, name, desc, icon, pct, at }) => ({ id, name, desc, icon, pct, at }));
-    const inventory = ((await redis('LRANGE', `user:${uid}:inv`, 0, -1)) || []).map((r) => { const e = JSON.parse(r), g = GRADE.isGraded(e); return { item: e.item, serial: e.serial, at: e.at, ...(g ? { grade: e.grade, rank: GRADE.rankOf(e.grade), cert: e.cert, graded: e.ready } : {}) }; });
+    const inventory = ((await redis('LRANGE', `user:${uid}:inv`, 0, -1)) || []).map((r) => { const e = JSON.parse(r); return { item: e.item, serial: e.serial, at: e.at }; });
     const wardrobe = ((await redis('LRANGE', `user:${uid}:wardrobe`, 0, 59)) || []).map((r) => { const { id, look, title } = JSON.parse(r); return { id, look, title }; });
     const pieces = forLooks(wardrobe.map((w) => w.look));   // private pieces in these fits: shown, never wearable
     const house = HOUSE.forLooks(wardrobe.map((w) => w.look));   // and HOUSE® one-of-ones
